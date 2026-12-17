@@ -58,13 +58,6 @@ h1{
   margin:0;font-size:clamp(26px,7.6vw,38px);font-weight:800;line-height:1.45;letter-spacing:.01em;
 }
 h1 small{display:block;font-size:.42em;font-weight:400;letter-spacing:.28em;opacity:.75;margin-top:.55em}
-.lines{
-  margin:0;display:flex;flex-direction:column;gap:.55em;
-  font-size:clamp(14px,4vw,17px);line-height:1.8;font-weight:500;
-  color:rgba(255,255,255,.94);
-  text-shadow:0 0 14px rgba(255,120,200,.5);
-  max-width:30ch;
-}
 
 /* ---------- the pill button, the same on every screen ---------- */
 .pill{
@@ -83,8 +76,11 @@ h1 small{display:block;font-size:.42em;font-weight:400;letter-spacing:.28em;opac
 .pill[disabled]{opacity:1}
 .pill.small{padding:12px 26px;font-size:14.5px}
 
-/* ---------- 1. opening ---------- */
-.bouquet{width:min(46vw,190px);filter:drop-shadow(0 0 26px rgba(255,120,205,.8)) drop-shadow(0 0 60px rgba(255,90,190,.45))}
+/* ---------- 1. opening: nearly empty ---------- */
+#s1{gap:0}
+.bouquet{width:min(40vw,158px);margin-top:1vh;filter:drop-shadow(0 0 16px rgba(255,120,215,.9)) drop-shadow(0 0 52px rgba(255,60,185,.55))}
+#s1 h1{margin-top:clamp(16px,4.2vh,38px);font-size:clamp(22px,6.3vw,30px)}
+#s1 .pill{margin-top:clamp(44px,14vh,120px)}
 .bouquet svg{display:block;width:100%;height:auto;overflow:visible}
 
 /* ---------- 2. cake ---------- */
@@ -98,17 +94,36 @@ h1 small{display:block;font-size:.42em;font-weight:400;letter-spacing:.28em;opac
 @keyframes flick{from{transform:scale(.9,1.05)}to{transform:scale(1.08,.93) translateY(-1px)}}
 .cakeWrap.out .flame{opacity:0;transform:translateY(-8px) scale(.3);animation:none;transition:opacity .3s,transform .4s}
 .cakeWrap.out .halo{opacity:0;transition:opacity .5s}
+.note{
+  position:absolute;bottom:calc(100% + 2px);right:2%;display:flex;align-items:flex-start;
+  color:#fff;font-size:clamp(10.5px,3vw,12.5px);font-weight:300;letter-spacing:.01em;
+  text-shadow:0 0 10px rgba(255,190,235,.95);
+  transform:rotate(-5deg);transition:opacity .35s ease, transform .45s ease;
+}
+.note svg{width:clamp(30px,8.5vw,42px);height:auto;margin-top:1.1em;margin-right:-2px}
+#s2.blown .note{opacity:0;transform:rotate(-5deg) translateY(-10px)}
 
-/* ---------- 3. gifts: two polaroids ---------- */
-.frames{display:flex;gap:clamp(10px,3vw,16px);justify-content:center;width:100%;max-width:400px}
+/* ---------- 3. the cards: a swipe carousel ---------- */
+.carousel{
+  direction:ltr;position:relative;display:flex;align-items:center;gap:clamp(8px,2.4vw,14px);
+  width:calc(100% + 44px);margin:0 -22px;
+  overflow-x:auto;overflow-y:hidden;
+  scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;
+  scrollbar-width:none;-ms-overflow-style:none;
+  padding:10px 0 14px;
+}
+.carousel::-webkit-scrollbar{display:none}
 .polaroid{
   -webkit-appearance:none;appearance:none;border:0;padding:0;background:none;cursor:pointer;
-  width:46%;transform:rotate(-1.6deg);
-  transition:transform .5s cubic-bezier(.2,.8,.2,1), filter .4s ease;
+  flex:0 0 44%;scroll-snap-align:center;
+  transform:scale(.9) rotate(-2.2deg);opacity:.88;
+  transition:transform .45s cubic-bezier(.2,.8,.2,1), opacity .4s ease;
   filter:drop-shadow(0 14px 28px rgba(60,0,50,.45));
 }
-.polaroid:last-child{transform:rotate(1.8deg)}
-.polaroid.locked{opacity:.92;pointer-events:none}
+.polaroid:nth-child(3){transform:scale(.9) rotate(2.2deg)}
+.polaroid.focus{transform:scale(1) rotate(-1.4deg);opacity:1;z-index:2}
+.polaroid:nth-child(3).focus{transform:scale(1) rotate(1.4deg)}
+.polaroid.locked{opacity:.8}
 .polaroid .frame{
   display:block;background:#fff;border-radius:6px;padding:8px 8px 0;
   box-shadow:0 0 0 1px rgba(255,255,255,.6) inset;
@@ -128,10 +143,9 @@ h1 small{display:block;font-size:.42em;font-weight:400;letter-spacing:.28em;opac
 }
 .polaroid .shot img[hidden]{display:none}
 .polaroid .cap{
-  display:block;padding:7px 4px 9px;font-size:clamp(9.5px,2.7vw,11.5px);
+  display:block;padding:7px 4px 9px;font-size:clamp(9px,2.6vw,11px);direction:rtl;
   color:#6d4a86;letter-spacing:.01em;
 }
-.polaroid.opened{transform:rotate(0deg)}
 .polaroid.opened .shot .heart{opacity:0;transform:scale(.8)}
 .polaroid.opened .shot img{opacity:1;transform:none}
 .polaroid .shot .empty{
@@ -185,171 +199,141 @@ h1 small{display:block;font-size:.42em;font-weight:400;letter-spacing:.28em;opac
 <!-- ================= 1. the opening ================= -->
 <section class="screen active" id="s1">
   <div class="bouquet" aria-hidden="true">
-    <svg viewBox="0 0 200 230">
+    <svg viewBox="0 0 200 210">
       <defs>
-        <linearGradient id="vaseG" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stop-color="#ffd0ee"/><stop offset=".45" stop-color="#f78ed4"/><stop offset="1" stop-color="#d64bb0"/>
+        <linearGradient id="cupG" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#ffd6f2"/><stop offset=".42" stop-color="#ff8ad8"/><stop offset="1" stop-color="#ff1f96"/>
         </linearGradient>
-        <linearGradient id="vaseShine" x1="0" y1="0" x2="1" y2="0">
-          <stop offset="0" stop-color="#ffffff" stop-opacity=".65"/><stop offset=".5" stop-color="#ffffff" stop-opacity="0"/>
+        <linearGradient id="leafG" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#a6ffe9"/><stop offset="1" stop-color="#1fd0ad"/>
         </linearGradient>
-        <radialGradient id="petalP" cx="50%" cy="40%" r="60%">
-          <stop offset="0" stop-color="#ffd7f2"/><stop offset="1" stop-color="#ef63c4"/>
-        </radialGradient>
-        <radialGradient id="petalL" cx="50%" cy="40%" r="60%">
-          <stop offset="0" stop-color="#e3d4ff"/><stop offset="1" stop-color="#a97cf0"/>
-        </radialGradient>
-        <radialGradient id="petalR" cx="50%" cy="40%" r="60%">
-          <stop offset="0" stop-color="#ffe3f4"/><stop offset="1" stop-color="#ff9ad2"/>
-        </radialGradient>
+        <filter id="nGlow" x="-70%" y="-70%" width="240%" height="240%">
+          <feGaussianBlur stdDeviation="5" result="b"/>
+          <feMerge><feMergeNode in="b"/><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+        </filter>
       </defs>
-
-      <!-- stems and leaves -->
-      <g stroke="#57c79a" stroke-width="4" fill="none" stroke-linecap="round">
-        <path d="M100 160 L100 96"/><path d="M100 160 L74 104"/><path d="M100 160 L128 106"/>
-        <path d="M100 160 L58 122"/><path d="M100 160 L144 124"/>
+      <g filter="url(#nGlow)">
+        <g stroke="#dcfff7" stroke-width="2.2" stroke-linecap="round" fill="none" opacity=".95">
+          <path d="M100 126 L100 32"/><path d="M100 126 L74 46"/><path d="M100 126 L126 46"/>
+          <path d="M100 126 L52 64"/><path d="M100 126 L148 64"/>
+        </g>
+        <g fill="#f2fffb">
+          <circle cx="100" cy="30" r="3"/><circle cx="72" cy="44" r="2.6"/><circle cx="128" cy="44" r="2.6"/>
+          <circle cx="50" cy="62" r="2.4"/><circle cx="150" cy="62" r="2.4"/>
+        </g>
+        <g fill="url(#leafG)">
+          <path d="M86 120 q-30 -8 -40 -34 q26 0 42 20 z"/>
+          <path d="M114 120 q30 -8 40 -34 q-26 0 -42 20 z"/>
+          <path d="M92 122 q-16 -20 -18 -42 q16 8 24 34 z" opacity=".8"/>
+          <path d="M108 122 q16 -20 18 -42 q-16 8 -24 34 z" opacity=".8"/>
+        </g>
+        <path d="M66 116 Q100 128 134 116 L120 184 Q118 196 106 196 L94 196 Q82 196 80 184 Z"
+              fill="url(#cupG)" stroke="#ffd0ef" stroke-width="2.4" stroke-linejoin="round"/>
+        <path d="M70 170 Q100 178 130 170 L128 180 Q100 188 72 180 Z" fill="#ff1f96" opacity=".9"/>
+        <path d="M74 122 L86 188" stroke="#ffffff" stroke-width="2" opacity=".35" stroke-linecap="round"/>
       </g>
-      <g fill="#4fbf92">
-        <path d="M92 132 q-26 -6 -32 -26 q26 2 32 26 z"/>
-        <path d="M110 138 q26 -10 34 -28 q-26 0 -34 28 z"/>
-      </g>
-
-      <!-- flowers -->
-      <g id="bloom">
-        <g transform="translate(100 78)">
-          <g fill="url(#petalR)">
-            <circle cx="0" cy="-15" r="12"/><circle cx="14" cy="-5" r="12"/><circle cx="9" cy="12" r="12"/>
-            <circle cx="-9" cy="12" r="12"/><circle cx="-14" cy="-5" r="12"/>
-          </g>
-          <circle r="6.5" fill="#ffe27a"/>
-        </g>
-        <g transform="translate(72 92) scale(.86)">
-          <g fill="url(#petalL)">
-            <circle cx="0" cy="-15" r="12"/><circle cx="14" cy="-5" r="12"/><circle cx="9" cy="12" r="12"/>
-            <circle cx="-9" cy="12" r="12"/><circle cx="-14" cy="-5" r="12"/>
-          </g>
-          <circle r="6.5" fill="#ffe27a"/>
-        </g>
-        <g transform="translate(128 94) scale(.9)">
-          <g fill="url(#petalP)">
-            <circle cx="0" cy="-15" r="12"/><circle cx="14" cy="-5" r="12"/><circle cx="9" cy="12" r="12"/>
-            <circle cx="-9" cy="12" r="12"/><circle cx="-14" cy="-5" r="12"/>
-          </g>
-          <circle r="6.5" fill="#ffe27a"/>
-        </g>
-        <g transform="translate(56 116) scale(.72)">
-          <g fill="url(#petalP)">
-            <circle cx="0" cy="-15" r="12"/><circle cx="14" cy="-5" r="12"/><circle cx="9" cy="12" r="12"/>
-            <circle cx="-9" cy="12" r="12"/><circle cx="-14" cy="-5" r="12"/>
-          </g>
-          <circle r="6.5" fill="#ffe27a"/>
-        </g>
-        <g transform="translate(146 118) scale(.76)">
-          <g fill="url(#petalL)">
-            <circle cx="0" cy="-15" r="12"/><circle cx="14" cy="-5" r="12"/><circle cx="9" cy="12" r="12"/>
-            <circle cx="-9" cy="12" r="12"/><circle cx="-14" cy="-5" r="12"/>
-          </g>
-          <circle r="6.5" fill="#ffe27a"/>
-        </g>
-      </g>
-
-      <!-- the vase -->
-      <path d="M74 150 h52 l-8 58 a8 8 0 0 1 -8 7 h-20 a8 8 0 0 1 -8 -7 z" fill="url(#vaseG)"/>
-      <path d="M74 150 h52 l-2 14 h-48 z" fill="#ffffff" opacity=".28"/>
-      <path d="M79 152 l-4 52 q0 6 6 6 h6 l6 -58 z" fill="url(#vaseShine)"/>
-      <ellipse cx="100" cy="150" rx="26" ry="5.5" fill="#ffd9f2"/>
-      <ellipse cx="100" cy="214" rx="20" ry="5" fill="#c33fa4" opacity=".65"/>
     </svg>
   </div>
 
   <h1 class="glowText" id="headline"></h1>
-  <p class="lines" id="lines"></p>
   <button class="pill" id="btnStart" type="button"></button>
 </section>
 
 <!-- ================= 2. the cake ================= -->
 <section class="screen" id="s2">
   <div class="cakeWrap" id="cake" role="button" tabindex="0" aria-label="اطفي الشمع">
-    <svg viewBox="0 0 240 270" aria-hidden="true">
+    <div class="note" id="note">
+      <span>هو ده الشمعة</span>
+      <svg viewBox="0 0 60 60" aria-hidden="true">
+        <path d="M52 2 C 47 28, 38 44, 20 56" fill="none" stroke="#fff" stroke-width="1.7" stroke-linecap="round"/>
+        <path d="M29 52 L19 56 L24 65" fill="none" stroke="#fff" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+    </div>
+    <svg viewBox="0 0 240 280" aria-hidden="true">
       <defs>
         <linearGradient id="t3" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stop-color="#9b6cf6"/><stop offset="1" stop-color="#6f3fd8"/>
+          <stop offset="0" stop-color="#9b6cf6"/><stop offset="1" stop-color="#6a35cf"/>
         </linearGradient>
         <linearGradient id="t2" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stop-color="#ff8fc6"/><stop offset="1" stop-color="#e8559f"/>
+          <stop offset="0" stop-color="#ff9ecd"/><stop offset="1" stop-color="#e8559f"/>
         </linearGradient>
         <linearGradient id="t1" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stop-color="#fff6e9"/><stop offset="1" stop-color="#f6dcc2"/>
+          <stop offset="0" stop-color="#ffd7e8"/><stop offset="1" stop-color="#f2a9c9"/>
         </linearGradient>
         <linearGradient id="plate" x1="0" y1="0" x2="1" y2="0">
           <stop offset="0" stop-color="#e9d9ff"/><stop offset=".5" stop-color="#ffffff"/><stop offset="1" stop-color="#e9d9ff"/>
         </linearGradient>
         <radialGradient id="flameO" cx="50%" cy="70%" r="60%">
-          <stop offset="0" stop-color="#fff3b0"/><stop offset=".5" stop-color="#ffb347"/><stop offset="1" stop-color="#ff7a1a" stop-opacity=".2"/>
+          <stop offset="0" stop-color="#fff6c4"/><stop offset=".45" stop-color="#ffb347"/><stop offset="1" stop-color="#ff7a1a" stop-opacity=".15"/>
         </radialGradient>
         <radialGradient id="halo" cx="50%" cy="50%" r="50%">
-          <stop offset="0" stop-color="#ffc76b" stop-opacity=".55"/><stop offset="1" stop-color="#ffc76b" stop-opacity="0"/>
+          <stop offset="0" stop-color="#ffb347" stop-opacity=".6"/><stop offset="1" stop-color="#ffb347" stop-opacity="0"/>
         </radialGradient>
       </defs>
 
-      <ellipse class="halo" cx="120" cy="62" rx="78" ry="46" fill="url(#halo)"/>
+      <ellipse class="halo" cx="142" cy="50" rx="34" ry="30" fill="url(#halo)"/>
 
-      <!-- plate -->
-      <ellipse cx="120" cy="246" rx="96" ry="10" fill="#3b0f4d" opacity=".35"/>
-      <rect x="26" y="238" width="188" height="7" rx="3.5" fill="url(#plate)"/>
-      <ellipse cx="120" cy="238" rx="94" ry="7" fill="#ffffff" opacity=".92"/>
+      <ellipse cx="120" cy="252" rx="98" ry="9" fill="#3b0f4d" opacity=".3"/>
+      <ellipse cx="120" cy="246" rx="96" ry="10" fill="url(#plate)"/>
+      <ellipse cx="120" cy="244" rx="92" ry="8" fill="#ffffff" opacity=".95"/>
 
-      <!-- bottom tier (violet) -->
-      <rect x="34" y="184" width="172" height="58" rx="7" fill="url(#t3)"/>
-      <rect x="34" y="178" width="172" height="16" rx="6" fill="#ffffff"/>
+      <!-- bottom tier: violet with white sprinkles, drips on top -->
+      <rect x="34" y="186" width="172" height="58" rx="7" fill="url(#t3)"/>
+      <g fill="#ffffff" opacity=".9">
+        <rect x="52" y="206" width="6" height="2.4" rx="1.2" transform="rotate(18 55 207)"/>
+        <rect x="72" y="228" width="6" height="2.4" rx="1.2" transform="rotate(-22 75 229)"/>
+        <rect x="94" y="210" width="6" height="2.4" rx="1.2" transform="rotate(8 97 211)"/>
+        <rect x="116" y="232" width="6" height="2.4" rx="1.2" transform="rotate(-14 119 233)"/>
+        <rect x="138" y="206" width="6" height="2.4" rx="1.2" transform="rotate(24 141 207)"/>
+        <rect x="160" y="230" width="6" height="2.4" rx="1.2" transform="rotate(-8 163 231)"/>
+        <rect x="182" y="208" width="6" height="2.4" rx="1.2" transform="rotate(16 185 209)"/>
+        <rect x="84" y="196" width="5" height="2" rx="1" transform="rotate(-30 86 197)"/>
+        <rect x="150" y="196" width="5" height="2" rx="1" transform="rotate(28 152 197)"/>
+      </g>
+      <rect x="34" y="180" width="172" height="16" rx="6" fill="#ffffff"/>
       <g fill="#ffffff">
-        <circle cx="48" cy="194" r="6"/><circle cx="66" cy="196" r="5"/><circle cx="86" cy="194" r="6.5"/>
-        <circle cx="106" cy="196" r="5"/><circle cx="126" cy="194" r="6.5"/><circle cx="146" cy="196" r="5"/>
-        <circle cx="166" cy="194" r="6"/><circle cx="188" cy="196" r="5.5"/>
-      </g>
-      <g fill="#ffffff" opacity=".55">
-        <circle cx="62" cy="222" r="2"/><circle cx="94" cy="228" r="1.8"/><circle cx="128" cy="220" r="2"/>
-        <circle cx="158" cy="230" r="1.8"/><circle cx="178" cy="222" r="2"/>
+        <circle cx="46" cy="198" r="5"/><circle cx="62" cy="203" r="6.5"/><circle cx="80" cy="197" r="4.5"/>
+        <circle cx="96" cy="204" r="6"/><circle cx="114" cy="198" r="5"/><circle cx="132" cy="205" r="6.5"/>
+        <circle cx="150" cy="197" r="4.5"/><circle cx="168" cy="203" r="6"/><circle cx="186" cy="198" r="5"/>
+        <circle cx="200" cy="202" r="4"/>
       </g>
 
-      <!-- middle tier (pink) -->
-      <rect x="56" y="136" width="128" height="48" rx="6" fill="url(#t2)"/>
-      <rect x="56" y="131" width="128" height="14" rx="5" fill="#ffffff"/>
+      <!-- middle tier: pink with drips -->
+      <rect x="56" y="140" width="128" height="46" rx="6" fill="url(#t2)"/>
+      <rect x="56" y="134" width="128" height="14" rx="5" fill="#ffffff"/>
       <g fill="#ffffff">
-        <circle cx="68" cy="145" r="5"/><circle cx="86" cy="147" r="4.2"/><circle cx="104" cy="145" r="5.4"/>
-        <circle cx="122" cy="147" r="4.2"/><circle cx="140" cy="145" r="5.4"/><circle cx="158" cy="147" r="4.2"/>
-        <circle cx="174" cy="145" r="5"/>
+        <circle cx="66" cy="150" r="4.4"/><circle cx="82" cy="155" r="5.6"/><circle cx="98" cy="149" r="4"/>
+        <circle cx="114" cy="156" r="5.2"/><circle cx="130" cy="149" r="4.4"/><circle cx="146" cy="155" r="5.6"/>
+        <circle cx="162" cy="149" r="4"/><circle cx="176" cy="154" r="4.6"/>
       </g>
 
-      <!-- top tier (cream) -->
-      <rect x="78" y="98" width="84" height="40" rx="5" fill="url(#t1)"/>
+      <!-- top tier: rose with drips -->
+      <rect x="78" y="100" width="84" height="40" rx="5" fill="url(#t1)"/>
       <rect x="78" y="94" width="84" height="12" rx="4" fill="#ffffff"/>
       <g fill="#ffffff">
-        <circle cx="90" cy="106" r="4.4"/><circle cx="106" cy="108" r="3.6"/><circle cx="122" cy="106" r="4.4"/>
-        <circle cx="138" cy="108" r="3.6"/><circle cx="152" cy="106" r="4.4"/>
+        <circle cx="88" cy="108" r="3.8"/><circle cx="102" cy="112" r="4.6"/><circle cx="116" cy="107" r="3.4"/>
+        <circle cx="130" cy="112" r="4.4"/><circle cx="144" cy="107" r="3.8"/><circle cx="156" cy="110" r="3.2"/>
       </g>
 
-      <!-- five candles -->
+      <!-- four candles: the right one is the lit one the note points at -->
       <g>
-        <g><rect x="94" y="58" width="5" height="38" rx="2.5" fill="#fff3fb"/><rect x="94" y="70" width="5" height="3" fill="#ff9ad2"/>
-          <g class="flame"><ellipse cx="96.5" cy="50" rx="5" ry="8.6" fill="url(#flameO)"/></g></g>
-        <g><rect x="107" y="55" width="5" height="41" rx="2.5" fill="#fff3fb"/><rect x="107" y="69" width="5" height="3" fill="#ff9ad2"/>
-          <g class="flame"><ellipse cx="109.5" cy="47" rx="5" ry="8.6" fill="url(#flameO)"/></g></g>
-        <g><rect x="117.5" y="52" width="5" height="44" rx="2.5" fill="#fff3fb"/><rect x="117.5" y="68" width="5" height="3" fill="#ff9ad2"/>
-          <g class="flame"><ellipse cx="120" cy="44" rx="5.2" ry="9" fill="url(#flameO)"/></g></g>
-        <g><rect x="128" y="55" width="5" height="41" rx="2.5" fill="#fff3fb"/><rect x="128" y="69" width="5" height="3" fill="#ff9ad2"/>
-          <g class="flame"><ellipse cx="130.5" cy="47" rx="5" ry="8.6" fill="url(#flameO)"/></g></g>
-        <g><rect x="141" y="58" width="5" height="38" rx="2.5" fill="#fff3fb"/><rect x="141" y="70" width="5" height="3" fill="#ff9ad2"/>
-          <g class="flame"><ellipse cx="143.5" cy="50" rx="5" ry="8.6" fill="url(#flameO)"/></g></g>
+        <g><rect x="98" y="62" width="5" height="38" rx="2.5" fill="#fff8fd"/><rect x="98" y="74" width="5" height="3" fill="#ffb9dd"/>
+          <g class="flame"><ellipse cx="100.5" cy="54" rx="4.4" ry="7.4" fill="url(#flameO)"/></g></g>
+        <g><rect x="112" y="58" width="5" height="42" rx="2.5" fill="#fff8fd"/><rect x="112" y="72" width="5" height="3" fill="#ffb9dd"/>
+          <g class="flame"><ellipse cx="114.5" cy="50" rx="4.4" ry="7.4" fill="url(#flameO)"/></g></g>
+        <g><rect x="126" y="60" width="5" height="40" rx="2.5" fill="#fff8fd"/><rect x="126" y="73" width="5" height="3" fill="#ffb9dd"/>
+          <g class="flame"><ellipse cx="128.5" cy="52" rx="4.4" ry="7.4" fill="url(#flameO)"/></g></g>
+        <g><rect x="140" y="60" width="5" height="40" rx="2.5" fill="#fff8fd"/><rect x="140" y="73" width="5" height="3" fill="#ffb9dd"/>
+          <g class="flame"><ellipse cx="142.5" cy="50" rx="5.4" ry="9.4" fill="url(#flameO)"/></g></g>
       </g>
     </svg>
   </div>
 </section>
 
-<!-- ================= 3. the two cards ================= -->
+<!-- ================= 3. the cards ================= -->
 <section class="screen" id="s3">
   <h1 class="glowText" id="giftTitle"></h1>
-  <div class="frames">
+  <div class="carousel" id="car">
     <button class="polaroid" id="p1" type="button" aria-expanded="false">
       <span class="frame">
         <span class="shot">
@@ -373,6 +357,15 @@ h1 small{display:block;font-size:.42em;font-weight:400;letter-spacing:.28em;opac
         <span class="cap" id="cap2"></span>
       </span>
     </button>
+
+    <button class="polaroid locked" id="p3" type="button" aria-expanded="false">
+      <span class="frame">
+        <span class="shot">
+          <span class="heart"><svg viewBox="0 0 32 30"><path d="M16 29S1 19.6 1 10.5A8.5 8.5 0 0 1 16 5a8.5 8.5 0 0 1 15 5.5C31 19.6 16 29 16 29z" fill="#ffffff" opacity=".95"/></svg></span>
+        </span>
+        <span class="cap" id="cap3"></span>
+      </span>
+    </button>
   </div>
   <button class="pill" id="btnNext" type="button"></button>
 </section>
@@ -394,28 +387,21 @@ h1 small{display:block;font-size:.42em;font-weight:400;letter-spacing:.28em;opac
    عدّل من هنا فقط
    ===================================================================== */
 const CONFIG = {
-  /* الاسم اللي بييجي بعد «كل سنة وأنتي طيبة يا» */
-  name: 'حبيبتي',
-
-  /* أول شاشة: العنوان + ٣ سطور + الزرار */
+  /* أول شاشة: العنوان والزرار بس */
   headline: 'كل سنة وأنتي طيبة',
-  lines: [
-    'كل سنة وأنتي طيبة',
-    'وسنتك الجديدة تبقى أحلى من اللي فاتت',
-    'والنهاردة بسبوسة بالقشطة على مزاجك'
-  ],
   startButton: 'يلا نشوف',
 
   /* شاشة الكروت */
   giftTitle: 'أحلى هدية',
   cap1: 'أول ذكرى',
   cap2: 'ذكرى هتفضل معانا',
+  cap3: 'وحاجات لسه جاية',
   nextButton: 'شوف اللي جاي',
 
   /* آخر شاشة */
   closingText: 'أحلى هدية في السنة دي إنك فيها',
   closingEn: "THAT'S THE GIFT",
-  againButton: 'من الأول',
+  againButton: 'يلا نبدأ من جديد',
 
   /* مكان الصورة: حط صورة اسمها photo.jpg جنب الصفحة، أو اكتب مسارها هنا */
   photo: 'photo.jpg'
@@ -428,16 +414,11 @@ const $ = (id) => document.getElementById(id);
 
 /* ---------- the words ---------- */
 $('headline').textContent = CONFIG.headline;
-if (CONFIG.name) {
-  const nm = document.createElement('small');
-  nm.textContent = CONFIG.name;
-  $('headline').appendChild(nm);
-}
-$('lines').innerHTML = CONFIG.lines.map(function (l) { return '<span>' + esc(l) + '</span>'; }).join('');
 $('btnStart').textContent = CONFIG.startButton;
 $('giftTitle').textContent = CONFIG.giftTitle;
 $('cap1').textContent = CONFIG.cap1;
 $('cap2').textContent = CONFIG.cap2;
+$('cap3').textContent = CONFIG.cap3;
 $('btnNext').textContent = CONFIG.nextButton;
 $('closingText').textContent = CONFIG.closingText;
 $('closingEn').textContent = CONFIG.closingEn;
@@ -453,7 +434,10 @@ function esc(s) {
 function go(id) {
   const list = document.querySelectorAll('.screen');
   for (let i = 0; i < list.length; i++) list[i].classList.toggle('active', list[i].id === id);
-  if (id === 's3') Confetti.rain(true); else Confetti.rain(false);
+  if (id === 's3') {
+    Confetti.rain(true);
+    requestAnimationFrame(function () { centre(1); focusNearest(); });
+  } else Confetti.rain(false);
   if (id === 's4') floatersOn(true); else floatersOn(false);
 }
 
@@ -588,7 +572,7 @@ const Confetti = (function () {
     return {
       x: x, y: y,
       vx: o.vx, vy: o.vy,
-      w: 4 + Math.random() * 6, h: 5 + Math.random() * 8,
+      w: 2.6 + Math.random() * 3.6, h: 3.2 + Math.random() * 4.4,
       rot: Math.random() * 6.28, vr: (Math.random() - .5) * 9,
       col: COLORS[(Math.random() * COLORS.length) | 0],
       life: o.life || 1, sway: Math.random() * 6.28, rain: !!o.rain
@@ -604,10 +588,11 @@ const Confetti = (function () {
   }
   function rain(on) {
     raining = on;
+    if (!on) { parts = parts.filter(function (p) { return !p.rain; }); }
     if (on) {
-      /* the first wave lands in the lower half, where the fall is heavy */
-      for (let i = 0; i < 85; i++) {
-        const p = piece(Math.random() * W, H * .45 + Math.random() * H * .55, { vx: 0, vy: 60 + Math.random() * 90, rain: true });
+      /* the whole width, falling in from the top edge */
+      for (let i = 0; i < 90; i++) {
+        const p = piece(Math.random() * W, -Math.random() * H * .9, { vx: 0, vy: 70 + Math.random() * 80, rain: true });
         p.age = Math.random();
         parts.push(p);
       }
@@ -620,11 +605,11 @@ const Confetti = (function () {
     const dt = Math.min((t - last) / 1000, .05); last = t;
 
     if (raining) {
-      const want = 105;
+      const want = 150;
       let live = 0;
       for (let i = 0; i < parts.length; i++) if (parts[i].rain) live++;
       for (let i = live; i < want; i++) {
-        const p = piece(Math.random() * W, H * .45 + Math.random() * H * .5, { vx: 0, vy: 55 + Math.random() * 95, rain: true });
+        const p = piece(Math.random() * W, -20 - Math.random() * 60, { vx: 0, vy: 70 + Math.random() * 80, rain: true });
         parts.push(p);
       }
     }
@@ -687,6 +672,7 @@ function blow() {
   if (blown) return;
   blown = true;
   cake.classList.add('out');
+  $('s2').classList.add('blown');
   const r = cake.getBoundingClientRect();
   Confetti.burst(r.left + r.width / 2, r.top + r.height * .28, 110);
   setTimeout(function () { Confetti.burst(r.left + r.width / 2, r.top + r.height * .22, 70); }, 300);
@@ -695,39 +681,64 @@ function blow() {
 cake.addEventListener('click', blow);
 cake.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); blow(); } });
 
-const p1 = $('p1'), p2 = $('p2'), btnNext = $('btnNext');
+const p1 = $('p1'), p2 = $('p2'), p3 = $('p3'), btnNext = $('btnNext'), car = $('car');
+const cards = [p1, p2, p3];
+
+/* the middle card sits in the middle, the one nearest the middle grows */
+function centre(i) {
+  const c = cards[i];
+  if (!c) return;
+  car.scrollLeft = c.offsetLeft - (car.clientWidth - c.offsetWidth) / 2;
+}
+function focusNearest() {
+  const mid = car.scrollLeft + car.clientWidth / 2;
+  let best = 0, dist = 1e9;
+  for (let i = 0; i < cards.length; i++) {
+    const d = Math.abs(cards[i].offsetLeft + cards[i].offsetWidth / 2 - mid);
+    if (d < dist) { dist = d; best = i; }
+  }
+  for (let i = 0; i < cards.length; i++) cards[i].classList.toggle('focus', i === best);
+}
+car.addEventListener('scroll', function () {
+  if (car.__q) return;
+  car.__q = requestAnimationFrame(function () { car.__q = 0; focusNearest(); });
+}, { passive: true });
 
 function openFirst() {
   if (p1.classList.contains('opened')) return;
   Music.start();                       /* first thing, inside the tap */
   p1.classList.add('opened');
   p1.setAttribute('aria-expanded', 'true');
-  setTimeout(function () { p2.classList.remove('locked'); }, 380);
+  setTimeout(function () { p2.classList.remove('locked'); p3.classList.remove('locked'); }, 380);
+}
+function openCard(el) {
+  if (el.classList.contains('locked') || el.classList.contains('opened')) return;
+  el.classList.add('opened');
+  el.setAttribute('aria-expanded', 'true');
 }
 
 p1.addEventListener('click', openFirst);
-
-function openSecond() {
-  if (p2.classList.contains('locked') || p2.classList.contains('opened')) return;
-  p2.classList.add('opened');
-  p2.setAttribute('aria-expanded', 'true');
-}
-
-p2.addEventListener('click', openSecond);
+p2.addEventListener('click', function () { openCard(p2); });
+p3.addEventListener('click', function () { openCard(p3); });
 
 /* the button under the frames moves the story on, and never starts the song
    except by opening the first card */
 btnNext.addEventListener('click', function () {
-  if (!p1.classList.contains('opened')) { openFirst(); return; }
-  if (!p2.classList.contains('opened')) { openSecond(); return; }
+  if (!p1.classList.contains('opened')) { openFirst(); centre(0); return; }
+  if (!p2.classList.contains('opened')) { openCard(p2); centre(1); return; }
+  if (!p3.classList.contains('opened')) { openCard(p3); centre(2); return; }
   go('s4');
 });
 
 $('btnAgain').addEventListener('click', function () {
   blown = false;
   cake.classList.remove('out');
-  p1.classList.remove('opened'); p1.setAttribute('aria-expanded', 'false');
-  p2.classList.remove('opened'); p2.classList.add('locked'); p2.setAttribute('aria-expanded', 'false');
+  $('s2').classList.remove('blown');
+  cards.forEach(function (c) {
+    c.classList.remove('opened');
+    c.setAttribute('aria-expanded', 'false');
+    if (c !== p1) c.classList.add('locked');
+  });
   go('s1');
 });
 </script>
