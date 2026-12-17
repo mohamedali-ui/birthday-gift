@@ -76,46 +76,69 @@ h1 small{display:block;font-size:.42em;font-weight:400;letter-spacing:.28em;opac
 .pill[disabled]{opacity:1}
 .pill.small{padding:12px 26px;font-size:14.5px}
 
-/* ---------- 1. opening: nearly empty ---------- */
+/* ---------- 1. opening: neon bouquet + four lines that fade in ---------- */
 #s1{gap:0}
-.bouquet{width:min(40vw,158px);margin-top:1vh;filter:drop-shadow(0 0 16px rgba(255,120,215,.9)) drop-shadow(0 0 52px rgba(255,60,185,.55))}
-#s1 h1{margin-top:clamp(16px,4.2vh,38px);font-size:clamp(22px,6.3vw,30px)}
-#s1 .pill{margin-top:clamp(44px,14vh,120px)}
+.bouquet{width:min(38vw,148px);margin-top:0;filter:drop-shadow(0 0 16px rgba(255,120,215,.9)) drop-shadow(0 0 52px rgba(255,60,185,.55))}
+#s1 .olines{
+  margin-top:clamp(16px,4vh,34px);display:flex;flex-direction:column;gap:.5em;
+  font-size:clamp(15px,4.4vw,19px);font-weight:600;line-height:1.65;
+  text-shadow:0 0 14px rgba(255,140,210,.8);
+}
+#s1 .oline{opacity:0;transform:translateY(10px);animation:lineIn .8s ease forwards}
+#s1:not(.active) .oline{animation:none;opacity:0}
+#s1.active .oline:nth-child(1){animation-delay:.45s}
+#s1.active .oline:nth-child(2){animation-delay:1.45s}
+#s1.active .oline:nth-child(3){animation-delay:2.45s}
+#s1.active .oline:nth-child(4){animation-delay:3.45s}
+@keyframes lineIn{to{opacity:1;transform:none}}
+#s1 .pill{margin-top:clamp(40px,12vh,104px)}
 .bouquet svg{display:block;width:100%;height:auto;overflow:visible}
 
 /* ---------- 2. cake ---------- */
-.cakeWrap{width:min(52vw,210px);position:relative;cursor:pointer}
-.cakeWrap svg{display:block;width:100%;height:auto;overflow:visible;filter:drop-shadow(0 0 22px rgba(255,140,215,.45))}
-.flame{transform-box:fill-box;transform-origin:50% 100%;animation:flick .4s ease-in-out infinite alternate}
-.flame:nth-of-type(2){animation-duration:.52s}
-.flame:nth-of-type(3){animation-duration:.46s}
-.flame:nth-of-type(4){animation-duration:.58s}
-.flame:nth-of-type(5){animation-duration:.48s}
+.cakeWrap{
+  width:min(56vw,215px);position:relative;cursor:pointer;
+  transform:translateY(64vh);transition:transform .95s cubic-bezier(.2,.8,.2,1);
+}
+#s2.rise .cakeWrap{transform:none}
+#s2.leaving .cakeWrap{transform:translateY(-72vh) scale(.55);transition:transform 1.15s cubic-bezier(.45,0,.55,1)}
+.cakeWrap svg{display:block;width:100%;height:auto;overflow:visible;filter:drop-shadow(0 0 22px rgba(255,140,215,.4))}
+.flame{transform-box:fill-box;transform-origin:50% 100%;opacity:0;transform:translateY(-3px) scale(.4);transition:opacity .3s ease, transform .35s ease}
+.candle.lit .flame{opacity:1;transform:none;animation:flick .45s ease-in-out infinite alternate}
+.candle:nth-of-type(2).lit .flame{animation-duration:.52s}
+.candle:nth-of-type(3).lit .flame{animation-duration:.46s}
+.candle:nth-of-type(4).lit .flame{animation-duration:.58s}
+.candle:nth-of-type(5).lit .flame{animation-duration:.48s}
+.candle.gone .flame{opacity:0;transform:translateY(-11px) scale(.2);animation:none}
 @keyframes flick{from{transform:scale(.9,1.05)}to{transform:scale(1.08,.93) translateY(-1px)}}
-.cakeWrap.out .flame{opacity:0;transform:translateY(-8px) scale(.3);animation:none;transition:opacity .3s,transform .4s}
-.cakeWrap.out .halo{opacity:0;transition:opacity .5s}
+.wisp{opacity:0;stroke:#f0e4ff;stroke-width:2.2;fill:none;stroke-linecap:round;transform-box:fill-box;transform-origin:50% 100%}
+.candle.gone .wisp{animation:wisp 3.4s ease-out forwards}
+@keyframes wisp{0%{opacity:0;transform:translateY(2px) scaleY(.45)}16%{opacity:.8}70%{opacity:.45}100%{opacity:0;transform:translateY(-34px) scaleY(1.3)}}
+.cakeWrap .halo{opacity:0;transition:opacity .6s ease}
+#s2.rise .cakeWrap .halo{opacity:1}
 .note{
-  position:absolute;bottom:calc(100% + 2px);right:2%;display:flex;align-items:flex-start;
+  position:absolute;bottom:calc(100% - 6px);right:2%;display:flex;align-items:flex-start;
   color:#fff;font-size:clamp(10.5px,3vw,12.5px);font-weight:300;letter-spacing:.01em;
   text-shadow:0 0 10px rgba(255,190,235,.95);
-  transform:rotate(-5deg);transition:opacity .35s ease, transform .45s ease;
+  opacity:0;transform:rotate(-5deg) translateY(8px);
+  transition:opacity .55s ease, transform .55s ease;
 }
+.note.show{opacity:1;transform:rotate(-5deg)}
+.note .count{font-weight:700;font-size:1.2em;color:#ffd9f2;margin-inline-start:.35em}
 .note svg{width:clamp(30px,8.5vw,42px);height:auto;margin-top:1.1em;margin-right:-2px}
-#s2.blown .note{opacity:0;transform:rotate(-5deg) translateY(-10px)}
 
 /* ---------- 3. the cards: a swipe carousel ---------- */
 .carousel{
   direction:ltr;position:relative;display:flex;align-items:center;gap:clamp(8px,2.4vw,14px);
   width:calc(100% + 44px);margin:0 -22px;
   overflow-x:auto;overflow-y:hidden;
-  scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;
+  -webkit-overflow-scrolling:touch;
   scrollbar-width:none;-ms-overflow-style:none;
   padding:10px 0 14px;
 }
 .carousel::-webkit-scrollbar{display:none}
 .polaroid{
   -webkit-appearance:none;appearance:none;border:0;padding:0;background:none;cursor:pointer;
-  flex:0 0 44%;scroll-snap-align:center;
+  flex:0 0 42%;
   transform:scale(.9) rotate(-2.2deg);opacity:.88;
   transition:transform .45s cubic-bezier(.2,.8,.2,1), opacity .4s ease;
   filter:drop-shadow(0 14px 28px rgba(60,0,50,.45));
@@ -235,7 +258,7 @@ h1 small{display:block;font-size:.42em;font-weight:400;letter-spacing:.28em;opac
     </svg>
   </div>
 
-  <h1 class="glowText" id="headline"></h1>
+  <div class="olines" id="olines"></div>
   <button class="pill" id="btnStart" type="button"></button>
 </section>
 
@@ -243,7 +266,7 @@ h1 small{display:block;font-size:.42em;font-weight:400;letter-spacing:.28em;opac
 <section class="screen" id="s2">
   <div class="cakeWrap" id="cake" role="button" tabindex="0" aria-label="اطفي الشمع">
     <div class="note" id="note">
-      <span>هو ده الشمعة</span>
+      <span>هو ده الشموع<b class="count" id="count">٥</b></span>
       <svg viewBox="0 0 60 60" aria-hidden="true">
         <path d="M52 2 C 47 28, 38 44, 20 56" fill="none" stroke="#fff" stroke-width="1.7" stroke-linecap="round"/>
         <path d="M29 52 L19 56 L24 65" fill="none" stroke="#fff" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
@@ -252,7 +275,7 @@ h1 small{display:block;font-size:.42em;font-weight:400;letter-spacing:.28em;opac
     <svg viewBox="0 0 240 280" aria-hidden="true">
       <defs>
         <linearGradient id="t3" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stop-color="#9b6cf6"/><stop offset="1" stop-color="#6a35cf"/>
+          <stop offset="0" stop-color="#4a3aa8"/><stop offset="1" stop-color="#241a63"/>
         </linearGradient>
         <linearGradient id="t2" x1="0" y1="0" x2="0" y2="1">
           <stop offset="0" stop-color="#ff9ecd"/><stop offset="1" stop-color="#e8559f"/>
@@ -267,64 +290,69 @@ h1 small{display:block;font-size:.42em;font-weight:400;letter-spacing:.28em;opac
           <stop offset="0" stop-color="#fff6c4"/><stop offset=".45" stop-color="#ffb347"/><stop offset="1" stop-color="#ff7a1a" stop-opacity=".15"/>
         </radialGradient>
         <radialGradient id="halo" cx="50%" cy="50%" r="50%">
-          <stop offset="0" stop-color="#ffb347" stop-opacity=".6"/><stop offset="1" stop-color="#ffb347" stop-opacity="0"/>
+          <stop offset="0" stop-color="#ffb347" stop-opacity=".55"/><stop offset="1" stop-color="#ffb347" stop-opacity="0"/>
         </radialGradient>
       </defs>
 
-      <ellipse class="halo" cx="142" cy="50" rx="34" ry="30" fill="url(#halo)"/>
+      <ellipse class="halo" cx="120" cy="66" rx="80" ry="52" fill="url(#halo)"/>
 
       <ellipse cx="120" cy="252" rx="98" ry="9" fill="#3b0f4d" opacity=".3"/>
       <ellipse cx="120" cy="246" rx="96" ry="10" fill="url(#plate)"/>
       <ellipse cx="120" cy="244" rx="92" ry="8" fill="#ffffff" opacity=".95"/>
 
-      <!-- bottom tier: violet with white sprinkles, drips on top -->
       <rect x="34" y="186" width="172" height="58" rx="7" fill="url(#t3)"/>
       <g fill="#ffffff" opacity=".9">
-        <rect x="52" y="206" width="6" height="2.4" rx="1.2" transform="rotate(18 55 207)"/>
-        <rect x="72" y="228" width="6" height="2.4" rx="1.2" transform="rotate(-22 75 229)"/>
-        <rect x="94" y="210" width="6" height="2.4" rx="1.2" transform="rotate(8 97 211)"/>
-        <rect x="116" y="232" width="6" height="2.4" rx="1.2" transform="rotate(-14 119 233)"/>
-        <rect x="138" y="206" width="6" height="2.4" rx="1.2" transform="rotate(24 141 207)"/>
-        <rect x="160" y="230" width="6" height="2.4" rx="1.2" transform="rotate(-8 163 231)"/>
-        <rect x="182" y="208" width="6" height="2.4" rx="1.2" transform="rotate(16 185 209)"/>
-        <rect x="84" y="196" width="5" height="2" rx="1" transform="rotate(-30 86 197)"/>
-        <rect x="150" y="196" width="5" height="2" rx="1" transform="rotate(28 152 197)"/>
+        <circle cx="48" cy="200" r="1.7"/><circle cx="64" cy="212" r="1.4"/><circle cx="80" cy="198" r="1.6"/>
+        <circle cx="96" cy="222" r="1.5"/><circle cx="112" cy="204" r="1.8"/><circle cx="128" cy="230" r="1.4"/>
+        <circle cx="144" cy="200" r="1.6"/><circle cx="160" cy="218" r="1.5"/><circle cx="176" cy="204" r="1.7"/>
+        <circle cx="190" cy="226" r="1.4"/><circle cx="56" cy="230" r="1.3"/><circle cx="104" cy="236" r="1.3"/>
+        <circle cx="152" cy="236" r="1.3"/><circle cx="184" cy="196" r="1.4"/><circle cx="72" cy="224" r="1.2"/>
       </g>
-      <rect x="34" y="180" width="172" height="16" rx="6" fill="#ffffff"/>
-      <g fill="#ffffff">
-        <circle cx="46" cy="198" r="5"/><circle cx="62" cy="203" r="6.5"/><circle cx="80" cy="197" r="4.5"/>
-        <circle cx="96" cy="204" r="6"/><circle cx="114" cy="198" r="5"/><circle cx="132" cy="205" r="6.5"/>
-        <circle cx="150" cy="197" r="4.5"/><circle cx="168" cy="203" r="6"/><circle cx="186" cy="198" r="5"/>
-        <circle cx="200" cy="202" r="4"/>
+      <rect x="34" y="180" width="172" height="14" rx="6" fill="#ffffff" opacity=".92"/>
+
+      <rect x="62" y="140" width="116" height="46" rx="6" fill="url(#t2)"/>
+      <rect x="62" y="134" width="116" height="13" rx="5" fill="#ffffff"/>
+      <g fill="#ffffff" opacity=".85">
+        <circle cx="74" cy="150" r="4.2"/><circle cx="92" cy="155" r="5.2"/><circle cx="110" cy="149" r="3.8"/>
+        <circle cx="128" cy="156" r="5"/><circle cx="146" cy="149" r="4.2"/><circle cx="164" cy="154" r="4.6"/>
       </g>
 
-      <!-- middle tier: pink with drips -->
-      <rect x="56" y="140" width="128" height="46" rx="6" fill="url(#t2)"/>
-      <rect x="56" y="134" width="128" height="14" rx="5" fill="#ffffff"/>
-      <g fill="#ffffff">
-        <circle cx="66" cy="150" r="4.4"/><circle cx="82" cy="155" r="5.6"/><circle cx="98" cy="149" r="4"/>
-        <circle cx="114" cy="156" r="5.2"/><circle cx="130" cy="149" r="4.4"/><circle cx="146" cy="155" r="5.6"/>
-        <circle cx="162" cy="149" r="4"/><circle cx="176" cy="154" r="4.6"/>
+      <rect x="86" y="104" width="68" height="36" rx="5" fill="url(#t1)"/>
+      <rect x="86" y="99" width="68" height="11" rx="4" fill="#ffffff"/>
+      <g fill="#ffffff" opacity=".9">
+        <circle cx="96" cy="112" r="3.4"/><circle cx="112" cy="116" r="4.2"/><circle cx="128" cy="111" r="3"/>
+        <circle cx="144" cy="115" r="3.8"/>
       </g>
 
-      <!-- top tier: rose with drips -->
-      <rect x="78" y="100" width="84" height="40" rx="5" fill="url(#t1)"/>
-      <rect x="78" y="94" width="84" height="12" rx="4" fill="#ffffff"/>
-      <g fill="#ffffff">
-        <circle cx="88" cy="108" r="3.8"/><circle cx="102" cy="112" r="4.6"/><circle cx="116" cy="107" r="3.4"/>
-        <circle cx="130" cy="112" r="4.4"/><circle cx="144" cy="107" r="3.8"/><circle cx="156" cy="110" r="3.2"/>
+      <g class="candle" transform="translate(93 104)">
+        <rect x="0" y="-34" width="4.6" height="34" rx="2.3" fill="#fff8fd"/>
+        <rect x="0" y="-22" width="4.6" height="2.6" fill="#ffb9dd"/>
+        <path class="wisp" d="M2.3 -40 c -4 -7 5 -12 0 -19 c -5 -7 4 -12 0 -18"/>
+        <g class="flame"><ellipse cx="2.3" cy="-41" rx="4.2" ry="7.2" fill="url(#flameO)"/></g>
       </g>
-
-      <!-- four candles: the right one is the lit one the note points at -->
-      <g>
-        <g><rect x="98" y="62" width="5" height="38" rx="2.5" fill="#fff8fd"/><rect x="98" y="74" width="5" height="3" fill="#ffb9dd"/>
-          <g class="flame"><ellipse cx="100.5" cy="54" rx="4.4" ry="7.4" fill="url(#flameO)"/></g></g>
-        <g><rect x="112" y="58" width="5" height="42" rx="2.5" fill="#fff8fd"/><rect x="112" y="72" width="5" height="3" fill="#ffb9dd"/>
-          <g class="flame"><ellipse cx="114.5" cy="50" rx="4.4" ry="7.4" fill="url(#flameO)"/></g></g>
-        <g><rect x="126" y="60" width="5" height="40" rx="2.5" fill="#fff8fd"/><rect x="126" y="73" width="5" height="3" fill="#ffb9dd"/>
-          <g class="flame"><ellipse cx="128.5" cy="52" rx="4.4" ry="7.4" fill="url(#flameO)"/></g></g>
-        <g><rect x="140" y="60" width="5" height="40" rx="2.5" fill="#fff8fd"/><rect x="140" y="73" width="5" height="3" fill="#ffb9dd"/>
-          <g class="flame"><ellipse cx="142.5" cy="50" rx="5.4" ry="9.4" fill="url(#flameO)"/></g></g>
+      <g class="candle" transform="translate(107 104)">
+        <rect x="0" y="-38" width="4.6" height="38" rx="2.3" fill="#fff8fd"/>
+        <rect x="0" y="-25" width="4.6" height="2.6" fill="#ffb9dd"/>
+        <path class="wisp" d="M2.3 -44 c -4 -7 5 -12 0 -19 c -5 -7 4 -12 0 -18"/>
+        <g class="flame"><ellipse cx="2.3" cy="-45" rx="4.2" ry="7.2" fill="url(#flameO)"/></g>
+      </g>
+      <g class="candle" transform="translate(120 104)">
+        <rect x="0" y="-40" width="4.6" height="40" rx="2.3" fill="#fff8fd"/>
+        <rect x="0" y="-26" width="4.6" height="2.6" fill="#ffb9dd"/>
+        <path class="wisp" d="M2.3 -46 c -4 -7 5 -12 0 -19 c -5 -7 4 -12 0 -18"/>
+        <g class="flame"><ellipse cx="2.3" cy="-47" rx="4.4" ry="7.6" fill="url(#flameO)"/></g>
+      </g>
+      <g class="candle" transform="translate(133 104)">
+        <rect x="0" y="-38" width="4.6" height="38" rx="2.3" fill="#fff8fd"/>
+        <rect x="0" y="-25" width="4.6" height="2.6" fill="#ffb9dd"/>
+        <path class="wisp" d="M2.3 -44 c -4 -7 5 -12 0 -19 c -5 -7 4 -12 0 -18"/>
+        <g class="flame"><ellipse cx="2.3" cy="-45" rx="4.2" ry="7.2" fill="url(#flameO)"/></g>
+      </g>
+      <g class="candle" transform="translate(147 104)">
+        <rect x="0" y="-34" width="4.6" height="34" rx="2.3" fill="#fff8fd"/>
+        <rect x="0" y="-22" width="4.6" height="2.6" fill="#ffb9dd"/>
+        <path class="wisp" d="M2.3 -40 c -4 -7 5 -12 0 -19 c -5 -7 4 -12 0 -18"/>
+        <g class="flame"><ellipse cx="2.3" cy="-41" rx="4.2" ry="7.2" fill="url(#flameO)"/></g>
       </g>
     </svg>
   </div>
@@ -334,37 +362,37 @@ h1 small{display:block;font-size:.42em;font-weight:400;letter-spacing:.28em;opac
 <section class="screen" id="s3">
   <h1 class="glowText" id="giftTitle"></h1>
   <div class="carousel" id="car">
-    <button class="polaroid" id="p1" type="button" aria-expanded="false">
+    <button class="polaroid" data-card="0" type="button" aria-expanded="false">
       <span class="frame">
         <span class="shot">
           <span class="heart"><svg viewBox="0 0 32 30"><path d="M16 29S1 19.6 1 10.5A8.5 8.5 0 0 1 16 5a8.5 8.5 0 0 1 15 5.5C31 19.6 16 29 16 29z" fill="#ffffff" opacity=".95"/></svg></span>
           <!-- ===== PHOTO SLOT: photo.jpg next to the page, or set CONFIG.photo ===== -->
-          <img id="photoImg" alt="" hidden>
-          <span class="empty" id="photoEmpty">
+          <img class="photoImg" alt="" hidden>
+          <span class="empty photoEmpty">
             <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="18" height="14" rx="3"/><circle cx="12" cy="13" r="3.4"/><path d="M8.5 6l1.4-2.2h4.2L15.5 6"/></svg>
             <span>مكان الصورة</span>
           </span>
         </span>
-        <span class="cap" id="cap1"></span>
+        <span class="cap"></span>
       </span>
     </button>
 
-    <button class="polaroid locked" id="p2" type="button" aria-expanded="false">
-      <span class="frame">
-        <span class="shot">
-          <span class="heart"><svg viewBox="0 0 32 30"><path d="M16 29S1 19.6 1 10.5A8.5 8.5 0 0 1 16 5a8.5 8.5 0 0 1 15 5.5C31 19.6 16 29 16 29z" fill="#ffffff" opacity=".95"/></svg></span>
-        </span>
-        <span class="cap" id="cap2"></span>
-      </span>
+    <button class="polaroid" data-card="1" type="button" aria-expanded="false">
+      <span class="frame"><span class="shot">
+        <span class="heart"><svg viewBox="0 0 32 30"><path d="M16 29S1 19.6 1 10.5A8.5 8.5 0 0 1 16 5a8.5 8.5 0 0 1 15 5.5C31 19.6 16 29 16 29z" fill="#ffffff" opacity=".95"/></svg></span>
+      </span><span class="cap"></span></span>
     </button>
 
-    <button class="polaroid locked" id="p3" type="button" aria-expanded="false">
-      <span class="frame">
-        <span class="shot">
-          <span class="heart"><svg viewBox="0 0 32 30"><path d="M16 29S1 19.6 1 10.5A8.5 8.5 0 0 1 16 5a8.5 8.5 0 0 1 15 5.5C31 19.6 16 29 16 29z" fill="#ffffff" opacity=".95"/></svg></span>
-        </span>
-        <span class="cap" id="cap3"></span>
-      </span>
+    <button class="polaroid" data-card="2" type="button" aria-expanded="false">
+      <span class="frame"><span class="shot">
+        <span class="heart"><svg viewBox="0 0 32 30"><path d="M16 29S1 19.6 1 10.5A8.5 8.5 0 0 1 16 5a8.5 8.5 0 0 1 15 5.5C31 19.6 16 29 16 29z" fill="#ffffff" opacity=".95"/></svg></span>
+      </span><span class="cap"></span></span>
+    </button>
+
+    <button class="polaroid" data-card="3" type="button" aria-expanded="false">
+      <span class="frame"><span class="shot">
+        <span class="heart"><svg viewBox="0 0 32 30"><path d="M16 29S1 19.6 1 10.5A8.5 8.5 0 0 1 16 5a8.5 8.5 0 0 1 15 5.5C31 19.6 16 29 16 29z" fill="#ffffff" opacity=".95"/></svg></span>
+      </span><span class="cap"></span></span>
     </button>
   </div>
   <button class="pill" id="btnNext" type="button"></button>
@@ -387,19 +415,22 @@ h1 small{display:block;font-size:.42em;font-weight:400;letter-spacing:.28em;opac
    عدّل من هنا فقط
    ===================================================================== */
 const CONFIG = {
-  /* أول شاشة: العنوان والزرار بس */
-  headline: 'كل سنة وأنتي طيبة',
+  /* أول شاشة: أربع سطور بتنزل واحدة ورا التانية */
+  lines: [
+    'مش هطول عليكي',
+    'كل سنة وأنتي طيبة',
+    'وأول أمنية النهاردة تكون ليكي',
+    'والباقي ييجي لوحده'
+  ],
   startButton: 'يلا نشوف',
 
   /* شاشة الكروت */
   giftTitle: 'أحلى هدية',
-  cap1: 'أول ذكرى',
-  cap2: 'ذكرى هتفضل معانا',
-  cap3: 'وحاجات لسه جاية',
-  nextButton: 'شوف اللي جاي',
+  caps: ['أول ذكرى', 'ضحكة من قلبي', 'وردة، حب، وذكريات حلوة', 'يوم حلو'],
+  nextButton: 'شوفي هديتك مني',
 
   /* آخر شاشة */
-  closingText: 'أحلى هدية في السنة دي إنك فيها',
+  closingText: 'أحلى هدية في السنة دي إلك فيها',
   closingEn: "THAT'S THE GIFT",
   againButton: 'يلا نبدأ من جديد',
 
@@ -413,12 +444,13 @@ const CONFIG = {
 const $ = (id) => document.getElementById(id);
 
 /* ---------- the words ---------- */
-$('headline').textContent = CONFIG.headline;
+$('olines').innerHTML = CONFIG.lines.map(function (l) { return '<span class="oline">' + esc(l) + '</span>'; }).join('');
 $('btnStart').textContent = CONFIG.startButton;
 $('giftTitle').textContent = CONFIG.giftTitle;
-$('cap1').textContent = CONFIG.cap1;
-$('cap2').textContent = CONFIG.cap2;
-$('cap3').textContent = CONFIG.cap3;
+[].forEach.call(document.querySelectorAll('.polaroid'), function (el) {
+  const c = el.querySelector('.cap');
+  if (c) c.textContent = CONFIG.caps[+el.dataset.card] || '';
+});
 $('btnNext').textContent = CONFIG.nextButton;
 $('closingText').textContent = CONFIG.closingText;
 $('closingEn').textContent = CONFIG.closingEn;
@@ -434,20 +466,23 @@ function esc(s) {
 function go(id) {
   const list = document.querySelectorAll('.screen');
   for (let i = 0; i < list.length; i++) list[i].classList.toggle('active', list[i].id === id);
-  if (id === 's3') {
-    Confetti.rain(true);
-    requestAnimationFrame(function () { centre(1); focusNearest(); });
-  } else Confetti.rain(false);
+  if (id === 's2') cakeIn(); else if (id === 's1') cakeReset();
+  if (id === 's3') { Confetti.rain(true); startCarousel(); } else Confetti.rain(false);
   if (id === 's4') floatersOn(true); else floatersOn(false);
 }
 
 /* ---------- the photo slot ---------- */
 (function photo() {
-  const img = $('photoImg'), empty = $('photoEmpty');
-  if (!CONFIG.photo) { empty.classList.add('show'); return; }
-  img.onload = function () { img.hidden = false; empty.classList.remove('show'); };
-  img.onerror = function () { img.hidden = true; empty.classList.add('show'); };
-  img.src = CONFIG.photo;
+  const imgs = document.querySelectorAll('.photoImg');
+  const empties = document.querySelectorAll('.photoEmpty');
+  function none() { [].forEach.call(imgs, function (i) { i.hidden = true; }); [].forEach.call(empties, function (e) { e.classList.add('show'); }); }
+  function some() { [].forEach.call(imgs, function (i) { i.hidden = false; }); [].forEach.call(empties, function (e) { e.classList.remove('show'); }); }
+  if (!CONFIG.photo) { none(); return; }
+  [].forEach.call(imgs, function (img) {
+    img.onload = some;
+    img.onerror = none;
+    img.src = CONFIG.photo;
+  });
 })();
 
 /* ---------- music: silent until the first card is opened ---------- */
@@ -643,7 +678,15 @@ const Confetti = (function () {
     if (parts.length || raining) raf = requestAnimationFrame(loop);
     else { raf = null; last = 0; g.clearRect(0, 0, W, H); }
   }
-  return { burst: burst, rain: rain };
+  function topBurst() {
+    for (let i = 0; i < 95; i++) {
+      parts.push(piece(Math.random() * W, -20 - Math.random() * 50,
+        { vx: (Math.random() - .5) * 40, vy: 60 + Math.random() * 90, rain: true }));
+    }
+    raining = true;
+    start();
+  }
+  return { burst: burst, rain: rain, topBurst: topBurst };
 })();
 
 /* ---------- little hearts drifting around the closing card ---------- */
@@ -666,78 +709,152 @@ function floatersOn(on) {
 /* ---------- the flow ---------- */
 $('btnStart').addEventListener('click', function () { go('s2'); });
 
-const cake = $('cake');
-let blown = false;
+/* ---------- the cake: rises in, lights up, then one flame at a time ---------- */
+const s2 = $('s2'), cake = $('cake'), note = $('note'), countEl = $('count');
+const candles = [].slice.call(document.querySelectorAll('#cake .candle'));
+const AR = ['٠', '١', '٢', '٣', '٤', '٥'];
+let blowing = false, litTimers = [];
+
+function cakeIn() {
+  litTimers.forEach(clearTimeout); litTimers = [];
+  s2.classList.remove('rise', 'leaving');
+  candles.forEach(function (c) { c.classList.remove('lit', 'gone'); });
+  countEl.textContent = '٥';
+  note.classList.remove('show');
+  blowing = false;
+  requestAnimationFrame(function () {
+    s2.classList.add('rise');
+    candles.forEach(function (c, i) {
+      litTimers.push(setTimeout(function () { c.classList.add('lit'); }, 520 + i * 240));
+    });
+    litTimers.push(setTimeout(function () { note.classList.add('show'); }, 520 + candles.length * 240 + 300));
+  });
+}
+function cakeReset() {
+  litTimers.forEach(clearTimeout); litTimers = [];
+  s2.classList.remove('rise', 'leaving');
+  candles.forEach(function (c) { c.classList.remove('lit', 'gone'); });
+  note.classList.remove('show');
+  countEl.textContent = '٥';
+  blowing = false;
+}
+function finishCake() {
+  note.classList.remove('show');
+  Confetti.topBurst();
+  s2.classList.add('leaving');
+  setTimeout(function () { go('s3'); }, 1150);
+}
+/* one flame every half second, left to right, with the count ticking down */
 function blow() {
-  if (blown) return;
-  blown = true;
-  cake.classList.add('out');
-  $('s2').classList.add('blown');
-  const r = cake.getBoundingClientRect();
-  Confetti.burst(r.left + r.width / 2, r.top + r.height * .28, 110);
-  setTimeout(function () { Confetti.burst(r.left + r.width / 2, r.top + r.height * .22, 70); }, 300);
-  setTimeout(function () { go('s3'); }, 1250);
+  if (blowing) return;
+  blowing = true;
+  let left = candles.length;
+  candles.forEach(function (c, i) {
+    setTimeout(function () {
+      c.classList.remove('lit');
+      c.classList.add('gone');
+      left--;
+      countEl.textContent = AR[left] || '٠';
+      if (i === candles.length - 1) setTimeout(finishCake, 560);
+    }, 360 + i * 520);
+  });
 }
 cake.addEventListener('click', blow);
 cake.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); blow(); } });
 
-const p1 = $('p1'), p2 = $('p2'), p3 = $('p3'), btnNext = $('btnNext'), car = $('car');
-const cards = [p1, p2, p3];
+/* ---------- the cards: a slow carousel that keeps scrolling ---------- */
+const car = $('car');
+let cards = [], setW = 0, autoOn = false, dragging = false, carRaf = 0, lastT = 0, pos = 0;
+const opened = [false, false, false, false];
+let songStarted = false;
 
-/* the middle card sits in the middle, the one nearest the middle grows */
-function centre(i) {
-  const c = cards[i];
-  if (!c) return;
-  car.scrollLeft = c.offsetLeft - (car.clientWidth - c.offsetWidth) / 2;
+function buildCarousel() {
+  if (car.dataset.built) return;
+  car.dataset.built = '1';
+  [].slice.call(car.children).forEach(function (n) {
+    const c = n.cloneNode(true);
+    c.setAttribute('aria-hidden', 'true');
+    c.classList.add('ghost');
+    car.appendChild(c);
+  });
+  cards = [].slice.call(car.children);
 }
-function focusNearest() {
+function measure() {
+  if (cards.length < 5) return;
+  setW = cards[4].offsetLeft - cards[0].offsetLeft;
+}
+function nearestIdx() {
   const mid = car.scrollLeft + car.clientWidth / 2;
   let best = 0, dist = 1e9;
   for (let i = 0; i < cards.length; i++) {
     const d = Math.abs(cards[i].offsetLeft + cards[i].offsetWidth / 2 - mid);
     if (d < dist) { dist = d; best = i; }
   }
+  return best;
+}
+function focusNearest() {
+  const best = nearestIdx();
   for (let i = 0; i < cards.length; i++) cards[i].classList.toggle('focus', i === best);
 }
-car.addEventListener('scroll', function () {
-  if (car.__q) return;
-  car.__q = requestAnimationFrame(function () { car.__q = 0; focusNearest(); });
-}, { passive: true });
-
-function openFirst() {
-  if (p1.classList.contains('opened')) return;
-  Music.start();                       /* first thing, inside the tap */
-  p1.classList.add('opened');
-  p1.setAttribute('aria-expanded', 'true');
-  setTimeout(function () { p2.classList.remove('locked'); p3.classList.remove('locked'); }, 380);
+function tick(t) {
+  if (!autoOn) { carRaf = 0; return; }
+  if (!lastT) lastT = t;
+  const dt = Math.min((t - lastT) / 1000, .05); lastT = t;
+  if (!dragging && setW) {
+    pos -= 26 * dt;                       /* a float, so slow motion adds up */
+    if (pos < 4) pos += setW;
+    if (pos > setW * 1.9) pos -= setW;
+    car.scrollLeft = pos;
+  }
+  focusNearest();
+  carRaf = requestAnimationFrame(tick);
 }
-function openCard(el) {
-  if (el.classList.contains('locked') || el.classList.contains('opened')) return;
-  el.classList.add('opened');
-  el.setAttribute('aria-expanded', 'true');
+function startCarousel() {
+  buildCarousel();
+  measure();
+  if (!car.dataset.seeded) { car.dataset.seeded = '1'; pos = setW; car.scrollLeft = pos; }
+  autoOn = true; lastT = 0;
+  if (!carRaf) carRaf = requestAnimationFrame(tick);
 }
+car.addEventListener('pointerdown', function () { dragging = true; }, { passive: true });
+car.addEventListener('touchstart', function () { dragging = true; }, { passive: true });
+['pointerup', 'touchend', 'touchcancel', 'pointercancel'].forEach(function (ev) {
+  car.addEventListener(ev, function () {
+    setTimeout(function () { dragging = false; pos = car.scrollLeft; lastT = 0; }, 1200);
+  }, { passive: true });
+});
 
-p1.addEventListener('click', openFirst);
-p2.addEventListener('click', function () { openCard(p2); });
-p3.addEventListener('click', function () { openCard(p3); });
+function openCard(i) {
+  if (opened[i]) return;
+  opened[i] = true;
+  if (!songStarted) { songStarted = true; Music.start(); }   /* inside the same tap */
+  [].forEach.call(document.querySelectorAll('[data-card="' + i + '"]'), function (el) {
+    el.classList.add('opened');
+    el.setAttribute('aria-expanded', 'true');
+  });
+}
+car.addEventListener('click', function (e) {
+  const el = e.target && e.target.closest ? e.target.closest('.polaroid') : null;
+  if (!el) return;
+  openCard(+el.dataset.card);
+});
 
-/* the button under the frames moves the story on, and never starts the song
-   except by opening the first card */
-btnNext.addEventListener('click', function () {
-  if (!p1.classList.contains('opened')) { openFirst(); centre(0); return; }
-  if (!p2.classList.contains('opened')) { openCard(p2); centre(1); return; }
-  if (!p3.classList.contains('opened')) { openCard(p3); centre(2); return; }
+/* the pill opens the card in the middle, and never starts the song except by
+   opening that card */
+$('btnNext').addEventListener('click', function () {
+  const start = nearestIdx() % 4;
+  for (let k = 0; k < 4; k++) {
+    const i = (start + k) % 4;
+    if (!opened[i]) { openCard(i); return; }
+  }
   go('s4');
 });
 
 $('btnAgain').addEventListener('click', function () {
-  blown = false;
-  cake.classList.remove('out');
-  $('s2').classList.remove('blown');
-  cards.forEach(function (c) {
-    c.classList.remove('opened');
-    c.setAttribute('aria-expanded', 'false');
-    if (c !== p1) c.classList.add('locked');
+  for (let i = 0; i < 4; i++) opened[i] = false;
+  [].forEach.call(document.querySelectorAll('.polaroid'), function (el) {
+    el.classList.remove('opened');
+    el.setAttribute('aria-expanded', 'false');
   });
   go('s1');
 });
