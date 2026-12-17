@@ -21,7 +21,6 @@ body{
     radial-gradient(110% 85% at 104% 34%, #c026a3 0%, rgba(192,38,163,0) 62%),
     radial-gradient(130% 95% at 50% 112%, #ec4b80 0%, rgba(236,75,128,0) 64%),
     linear-gradient(168deg, #4a2496 0%, #6c2b9e 32%, #942a86 60%, #bf2f72 84%, #d63b73 100%);
-  background-attachment:fixed;
   color:#fff;
   font-family:system-ui,-apple-system,"SF Arabic","Segoe UI",Tahoma,"Noto Naskh Arabic",serif;
   overflow:hidden;overscroll-behavior:none;
@@ -131,14 +130,13 @@ h1 small{display:block;font-size:.42em;font-weight:400;letter-spacing:.28em;opac
   direction:ltr;position:relative;display:flex;align-items:center;gap:clamp(8px,2.4vw,14px);
   width:calc(100% + 44px);margin:0 -22px;
   overflow-x:auto;overflow-y:hidden;
-  -webkit-overflow-scrolling:touch;
   scrollbar-width:none;-ms-overflow-style:none;
   padding:10px 0 14px;
 }
 .carousel::-webkit-scrollbar{display:none}
 .polaroid{
   -webkit-appearance:none;appearance:none;border:0;padding:0;background:none;cursor:pointer;
-  flex:0 0 42%;
+  flex:0 0 48%;
   transform:scale(.9) rotate(-2.2deg);opacity:.88;
   transition:transform .45s cubic-bezier(.2,.8,.2,1), opacity .4s ease;
   filter:drop-shadow(0 14px 28px rgba(60,0,50,.45));
@@ -625,10 +623,10 @@ const Confetti = (function () {
     raining = on;
     if (!on) { parts = parts.filter(function (p) { return !p.rain; }); }
     if (on) {
-      /* the whole width, falling in from the top edge */
-      for (let i = 0; i < 90; i++) {
-        const p = piece(Math.random() * W, -Math.random() * H * .9, { vx: 0, vy: 70 + Math.random() * 80, rain: true });
-        p.age = Math.random();
+      /* the whole width, already falling at every height */
+      for (let i = 0; i < 120; i++) {
+        const p = piece(Math.random() * W, Math.random() * H, { vx: 0, vy: 70 + Math.random() * 80, rain: true });
+        p.age = .3 + Math.random();
         parts.push(p);
       }
       start();
@@ -640,7 +638,7 @@ const Confetti = (function () {
     const dt = Math.min((t - last) / 1000, .05); last = t;
 
     if (raining) {
-      const want = 150;
+      const want = 175;
       let live = 0;
       for (let i = 0; i < parts.length; i++) if (parts[i].rain) live++;
       for (let i = live; i < want; i++) {
