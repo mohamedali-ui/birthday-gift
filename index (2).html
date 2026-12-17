@@ -1,0 +1,863 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#5b2fb0">
+<title>كل سنة وأنتي طيبة</title>
+<style>
+:root{
+  --pink:#ff7ec7;
+  --hot:#f857a6;
+  --deep:#c026a3;
+  --violet:#7b3fe4;
+  --white:#fff;
+}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{
+  background:
+    radial-gradient(120% 90% at 6% -6%, #8a5bf0 0%, rgba(138,91,240,0) 58%),
+    radial-gradient(110% 85% at 104% 34%, #c026a3 0%, rgba(192,38,163,0) 62%),
+    radial-gradient(130% 95% at 50% 112%, #ec4b80 0%, rgba(236,75,128,0) 64%),
+    linear-gradient(168deg, #4a2496 0%, #6c2b9e 32%, #942a86 60%, #bf2f72 84%, #d63b73 100%);
+  background-attachment:fixed;
+  color:#fff;
+  font-family:system-ui,-apple-system,"SF Arabic","Segoe UI",Tahoma,"Noto Naskh Arabic",serif;
+  overflow:hidden;overscroll-behavior:none;
+  -webkit-tap-highlight-color:transparent;
+  -webkit-font-smoothing:antialiased;
+}
+
+/* ---------- the same glow, bokeh and stars on every screen ---------- */
+.bokeh{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden}
+.bokeh i{position:absolute;border-radius:50%;filter:blur(34px);opacity:.5;mix-blend-mode:screen}
+.bokeh i:nth-child(1){width:46vw;height:46vw;left:-12vw;top:2vh;background:#a678ff;opacity:.42}
+.bokeh i:nth-child(2){width:34vw;height:34vw;right:-8vw;top:18vh;background:#ff6fc0;opacity:.36}
+.bokeh i:nth-child(3){width:52vw;height:52vw;left:18vw;bottom:-14vh;background:#ff5f9e;opacity:.4}
+.bokeh i:nth-child(4){width:26vw;height:26vw;right:6vw;bottom:12vh;background:#b388ff;opacity:.32}
+#stars{position:fixed;inset:0;width:100%;height:100%;z-index:1;pointer-events:none}
+#confetti{position:fixed;inset:0;width:100%;height:100%;z-index:6;pointer-events:none}
+
+/* ---------- screens ---------- */
+.screen{
+  position:fixed;inset:0;z-index:2;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  gap:clamp(14px,3.2vh,26px);
+  padding:calc(24px + env(safe-area-inset-top)) 22px calc(24px + env(safe-area-inset-bottom));
+  text-align:center;
+  opacity:0;transform:scale(.985);pointer-events:none;
+  transition:opacity .65s ease, transform .7s cubic-bezier(.2,.8,.2,1);
+}
+.screen.active{opacity:1;transform:none;pointer-events:auto}
+
+.glowText{
+  text-shadow:0 0 10px rgba(255,175,225,.95), 0 0 30px rgba(255,90,180,.7), 0 0 60px rgba(255,70,170,.45);
+}
+h1{
+  margin:0;font-size:clamp(26px,7.6vw,38px);font-weight:800;line-height:1.45;letter-spacing:.01em;
+}
+h1 small{display:block;font-size:.42em;font-weight:400;letter-spacing:.28em;opacity:.75;margin-top:.55em}
+
+/* ---------- the pill button, the same on every screen ---------- */
+.pill{
+  -webkit-appearance:none;appearance:none;border:0;font:inherit;font-weight:700;
+  font-size:clamp(15px,4.2vw,17px);color:#fff;cursor:pointer;
+  padding:15px 34px;border-radius:999px;
+  background:linear-gradient(180deg,#ff9ad2 0%,#fa5fae 48%,#ef3f95 100%);
+  box-shadow:
+    0 0 0 1px rgba(255,255,255,.4) inset,
+    0 0 18px rgba(255,110,195,.85),
+    0 10px 34px rgba(240,60,150,.55);
+  text-shadow:0 1px 6px rgba(150,0,70,.35);
+  transition:transform .18s ease, box-shadow .25s ease, opacity .35s ease;
+}
+.pill:active{transform:scale(.97)}
+.pill[disabled]{opacity:1}
+.pill.small{padding:12px 26px;font-size:14.5px}
+
+/* ---------- 1. opening: neon bouquet + four lines that fade in ---------- */
+#s1{gap:0}
+.bouquet{width:min(38vw,148px);margin-top:0;filter:drop-shadow(0 0 16px rgba(255,120,215,.9)) drop-shadow(0 0 52px rgba(255,60,185,.55))}
+#s1 .olines{
+  margin-top:clamp(16px,4vh,34px);display:flex;flex-direction:column;gap:.5em;
+  font-size:clamp(15px,4.4vw,19px);font-weight:600;line-height:1.65;
+  text-shadow:0 0 14px rgba(255,140,210,.8);
+}
+#s1 .oline{opacity:0;transform:translateY(10px);animation:lineIn .8s ease forwards}
+#s1:not(.active) .oline{animation:none;opacity:0}
+#s1.active .oline:nth-child(1){animation-delay:.45s}
+#s1.active .oline:nth-child(2){animation-delay:1.45s}
+#s1.active .oline:nth-child(3){animation-delay:2.45s}
+#s1.active .oline:nth-child(4){animation-delay:3.45s}
+@keyframes lineIn{to{opacity:1;transform:none}}
+#s1 .pill{margin-top:clamp(40px,12vh,104px)}
+.bouquet svg{display:block;width:100%;height:auto;overflow:visible}
+
+/* ---------- 2. cake ---------- */
+.cakeWrap{
+  width:min(56vw,215px);position:relative;cursor:pointer;
+  transform:translateY(64vh);transition:transform .95s cubic-bezier(.2,.8,.2,1);
+}
+#s2.rise .cakeWrap{transform:none}
+#s2.leaving .cakeWrap{transform:translateY(-72vh) scale(.55);transition:transform 1.15s cubic-bezier(.45,0,.55,1)}
+.cakeWrap svg{display:block;width:100%;height:auto;overflow:visible;filter:drop-shadow(0 0 22px rgba(255,140,215,.4))}
+.flame{transform-box:fill-box;transform-origin:50% 100%;opacity:0;transform:translateY(-3px) scale(.4);transition:opacity .3s ease, transform .35s ease}
+.candle.lit .flame{opacity:1;transform:none;animation:flick .45s ease-in-out infinite alternate}
+.candle:nth-of-type(2).lit .flame{animation-duration:.52s}
+.candle:nth-of-type(3).lit .flame{animation-duration:.46s}
+.candle:nth-of-type(4).lit .flame{animation-duration:.58s}
+.candle:nth-of-type(5).lit .flame{animation-duration:.48s}
+.candle.gone .flame{opacity:0;transform:translateY(-11px) scale(.2);animation:none}
+@keyframes flick{from{transform:scale(.9,1.05)}to{transform:scale(1.08,.93) translateY(-1px)}}
+.wisp{opacity:0;stroke:#f0e4ff;stroke-width:2.2;fill:none;stroke-linecap:round;transform-box:fill-box;transform-origin:50% 100%}
+.candle.gone .wisp{animation:wisp 3.4s ease-out forwards}
+@keyframes wisp{0%{opacity:0;transform:translateY(2px) scaleY(.45)}16%{opacity:.8}70%{opacity:.45}100%{opacity:0;transform:translateY(-34px) scaleY(1.3)}}
+.cakeWrap .halo{opacity:0;transition:opacity .6s ease}
+#s2.rise .cakeWrap .halo{opacity:1}
+.note{
+  position:absolute;bottom:calc(100% - 6px);right:2%;display:flex;align-items:flex-start;
+  color:#fff;font-size:clamp(10.5px,3vw,12.5px);font-weight:300;letter-spacing:.01em;
+  text-shadow:0 0 10px rgba(255,190,235,.95);
+  opacity:0;transform:rotate(-5deg) translateY(8px);
+  transition:opacity .55s ease, transform .55s ease;
+}
+.note.show{opacity:1;transform:rotate(-5deg)}
+.note .count{font-weight:700;font-size:1.2em;color:#ffd9f2;margin-inline-start:.35em}
+.note svg{width:clamp(30px,8.5vw,42px);height:auto;margin-top:1.1em;margin-right:-2px}
+
+/* ---------- 3. the cards: a swipe carousel ---------- */
+.carousel{
+  direction:ltr;position:relative;display:flex;align-items:center;gap:clamp(8px,2.4vw,14px);
+  width:calc(100% + 44px);margin:0 -22px;
+  overflow-x:auto;overflow-y:hidden;
+  -webkit-overflow-scrolling:touch;
+  scrollbar-width:none;-ms-overflow-style:none;
+  padding:10px 0 14px;
+}
+.carousel::-webkit-scrollbar{display:none}
+.polaroid{
+  -webkit-appearance:none;appearance:none;border:0;padding:0;background:none;cursor:pointer;
+  flex:0 0 42%;
+  transform:scale(.9) rotate(-2.2deg);opacity:.88;
+  transition:transform .45s cubic-bezier(.2,.8,.2,1), opacity .4s ease;
+  filter:drop-shadow(0 14px 28px rgba(60,0,50,.45));
+}
+.polaroid:nth-child(3){transform:scale(.9) rotate(2.2deg)}
+.polaroid.focus{transform:scale(1) rotate(-1.4deg);opacity:1;z-index:2}
+.polaroid:nth-child(3).focus{transform:scale(1) rotate(1.4deg)}
+.polaroid.locked{opacity:.8}
+.polaroid .frame{
+  display:block;background:#fff;border-radius:6px;padding:8px 8px 0;
+  box-shadow:0 0 0 1px rgba(255,255,255,.6) inset;
+}
+.polaroid .shot{
+  position:relative;display:block;aspect-ratio:1/1;border-radius:3px;overflow:hidden;
+  background:linear-gradient(150deg,#8b6cf0 0%,#c25ad4 46%,#f06fae 100%);
+}
+.polaroid .shot .heart{
+  position:absolute;inset:0;display:grid;place-items:center;
+  transition:opacity .45s ease, transform .5s ease;
+}
+.polaroid .shot .heart svg{width:34%;height:auto;filter:drop-shadow(0 2px 8px rgba(90,0,80,.35))}
+.polaroid .shot img{
+  position:absolute;inset:0;width:100%;height:100%;object-fit:cover;
+  opacity:0;transform:scale(1.06);transition:opacity .5s ease, transform .6s ease;
+}
+.polaroid .shot img[hidden]{display:none}
+.polaroid .cap{
+  display:block;padding:7px 4px 9px;font-size:clamp(9px,2.6vw,11px);direction:rtl;
+  color:#6d4a86;letter-spacing:.01em;
+}
+.polaroid.opened .shot .heart{opacity:0;transform:scale(.8)}
+.polaroid.opened .shot img{opacity:1;transform:none}
+.polaroid .shot .empty{
+  position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;
+  color:rgba(255,255,255,.9);font-size:clamp(9px,2.5vw,11px);
+  background:linear-gradient(150deg,rgba(139,108,240,.5),rgba(240,111,174,.5));
+  opacity:0;pointer-events:none;transition:opacity .5s ease .15s;
+}
+.polaroid.opened .shot .empty.show{opacity:1}
+.polaroid .shot .empty svg{width:26px;height:26px;stroke:rgba(255,255,255,.92);fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+
+/* ---------- 4. closing ---------- */
+.closingCard{
+  position:relative;width:min(84vw,330px);border-radius:26px;padding:30px 22px 26px;
+  display:flex;flex-direction:column;align-items:center;gap:14px;
+  background:linear-gradient(165deg,rgba(150,60,190,.42),rgba(230,70,150,.3));
+  border:1.5px solid rgba(255,150,215,.85);
+  box-shadow:0 0 26px rgba(255,110,200,.55), 0 0 70px rgba(255,80,180,.35), 0 20px 50px rgba(60,0,50,.45);
+  backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);
+}
+.closingCard .bigHeart{width:34px;height:34px;filter:drop-shadow(0 0 14px rgba(255,120,205,.95))}
+.closingCard p{margin:0}
+.closingText{font-size:clamp(19px,5.4vw,23px);font-weight:800;line-height:1.6}
+.closingEn{
+  font-size:10.5px;letter-spacing:.34em;text-transform:uppercase;color:rgba(255,255,255,.78);
+  font-family:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+}
+.floaters{position:fixed;inset:0;pointer-events:none;z-index:3;overflow:hidden}
+.floaters span{
+  position:absolute;font-size:12px;color:#ff9fd4;opacity:.75;
+  filter:drop-shadow(0 0 8px rgba(255,120,200,.9));
+  animation:drift linear infinite;
+}
+@keyframes drift{
+  0%{transform:translateY(10vh) scale(.85);opacity:0}
+  15%{opacity:.85}
+  85%{opacity:.7}
+  100%{transform:translateY(-96vh) scale(1.1);opacity:0}
+}
+@media (prefers-reduced-motion:reduce){
+  .flame,.floaters span{animation:none}
+}
+</style>
+</head>
+<body>
+<div class="bokeh"><i></i><i></i><i></i><i></i></div>
+<canvas id="stars" aria-hidden="true"></canvas>
+<canvas id="confetti" aria-hidden="true"></canvas>
+<div class="floaters" id="floaters" aria-hidden="true"></div>
+
+<!-- ================= 1. the opening ================= -->
+<section class="screen active" id="s1">
+  <div class="bouquet" aria-hidden="true">
+    <svg viewBox="0 0 200 210">
+      <defs>
+        <linearGradient id="cupG" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#ffd6f2"/><stop offset=".42" stop-color="#ff8ad8"/><stop offset="1" stop-color="#ff1f96"/>
+        </linearGradient>
+        <linearGradient id="leafG" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#a6ffe9"/><stop offset="1" stop-color="#1fd0ad"/>
+        </linearGradient>
+        <filter id="nGlow" x="-70%" y="-70%" width="240%" height="240%">
+          <feGaussianBlur stdDeviation="5" result="b"/>
+          <feMerge><feMergeNode in="b"/><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+        </filter>
+      </defs>
+      <g filter="url(#nGlow)">
+        <g stroke="#dcfff7" stroke-width="2.2" stroke-linecap="round" fill="none" opacity=".95">
+          <path d="M100 126 L100 32"/><path d="M100 126 L74 46"/><path d="M100 126 L126 46"/>
+          <path d="M100 126 L52 64"/><path d="M100 126 L148 64"/>
+        </g>
+        <g fill="#f2fffb">
+          <circle cx="100" cy="30" r="3"/><circle cx="72" cy="44" r="2.6"/><circle cx="128" cy="44" r="2.6"/>
+          <circle cx="50" cy="62" r="2.4"/><circle cx="150" cy="62" r="2.4"/>
+        </g>
+        <g fill="url(#leafG)">
+          <path d="M86 120 q-30 -8 -40 -34 q26 0 42 20 z"/>
+          <path d="M114 120 q30 -8 40 -34 q-26 0 -42 20 z"/>
+          <path d="M92 122 q-16 -20 -18 -42 q16 8 24 34 z" opacity=".8"/>
+          <path d="M108 122 q16 -20 18 -42 q-16 8 -24 34 z" opacity=".8"/>
+        </g>
+        <path d="M66 116 Q100 128 134 116 L120 184 Q118 196 106 196 L94 196 Q82 196 80 184 Z"
+              fill="url(#cupG)" stroke="#ffd0ef" stroke-width="2.4" stroke-linejoin="round"/>
+        <path d="M70 170 Q100 178 130 170 L128 180 Q100 188 72 180 Z" fill="#ff1f96" opacity=".9"/>
+        <path d="M74 122 L86 188" stroke="#ffffff" stroke-width="2" opacity=".35" stroke-linecap="round"/>
+      </g>
+    </svg>
+  </div>
+
+  <div class="olines" id="olines"></div>
+  <button class="pill" id="btnStart" type="button"></button>
+</section>
+
+<!-- ================= 2. the cake ================= -->
+<section class="screen" id="s2">
+  <div class="cakeWrap" id="cake" role="button" tabindex="0" aria-label="اطفي الشمع">
+    <div class="note" id="note">
+      <span>هو ده الشموع<b class="count" id="count">٥</b></span>
+      <svg viewBox="0 0 60 60" aria-hidden="true">
+        <path d="M52 2 C 47 28, 38 44, 20 56" fill="none" stroke="#fff" stroke-width="1.7" stroke-linecap="round"/>
+        <path d="M29 52 L19 56 L24 65" fill="none" stroke="#fff" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+    </div>
+    <svg viewBox="0 0 240 280" aria-hidden="true">
+      <defs>
+        <linearGradient id="t3" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#4a3aa8"/><stop offset="1" stop-color="#241a63"/>
+        </linearGradient>
+        <linearGradient id="t2" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#ff9ecd"/><stop offset="1" stop-color="#e8559f"/>
+        </linearGradient>
+        <linearGradient id="t1" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#ffd7e8"/><stop offset="1" stop-color="#f2a9c9"/>
+        </linearGradient>
+        <linearGradient id="plate" x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0" stop-color="#e9d9ff"/><stop offset=".5" stop-color="#ffffff"/><stop offset="1" stop-color="#e9d9ff"/>
+        </linearGradient>
+        <radialGradient id="flameO" cx="50%" cy="70%" r="60%">
+          <stop offset="0" stop-color="#fff6c4"/><stop offset=".45" stop-color="#ffb347"/><stop offset="1" stop-color="#ff7a1a" stop-opacity=".15"/>
+        </radialGradient>
+        <radialGradient id="halo" cx="50%" cy="50%" r="50%">
+          <stop offset="0" stop-color="#ffb347" stop-opacity=".55"/><stop offset="1" stop-color="#ffb347" stop-opacity="0"/>
+        </radialGradient>
+      </defs>
+
+      <ellipse class="halo" cx="120" cy="66" rx="80" ry="52" fill="url(#halo)"/>
+
+      <ellipse cx="120" cy="252" rx="98" ry="9" fill="#3b0f4d" opacity=".3"/>
+      <ellipse cx="120" cy="246" rx="96" ry="10" fill="url(#plate)"/>
+      <ellipse cx="120" cy="244" rx="92" ry="8" fill="#ffffff" opacity=".95"/>
+
+      <rect x="34" y="186" width="172" height="58" rx="7" fill="url(#t3)"/>
+      <g fill="#ffffff" opacity=".9">
+        <circle cx="48" cy="200" r="1.7"/><circle cx="64" cy="212" r="1.4"/><circle cx="80" cy="198" r="1.6"/>
+        <circle cx="96" cy="222" r="1.5"/><circle cx="112" cy="204" r="1.8"/><circle cx="128" cy="230" r="1.4"/>
+        <circle cx="144" cy="200" r="1.6"/><circle cx="160" cy="218" r="1.5"/><circle cx="176" cy="204" r="1.7"/>
+        <circle cx="190" cy="226" r="1.4"/><circle cx="56" cy="230" r="1.3"/><circle cx="104" cy="236" r="1.3"/>
+        <circle cx="152" cy="236" r="1.3"/><circle cx="184" cy="196" r="1.4"/><circle cx="72" cy="224" r="1.2"/>
+      </g>
+      <rect x="34" y="180" width="172" height="14" rx="6" fill="#ffffff" opacity=".92"/>
+
+      <rect x="62" y="140" width="116" height="46" rx="6" fill="url(#t2)"/>
+      <rect x="62" y="134" width="116" height="13" rx="5" fill="#ffffff"/>
+      <g fill="#ffffff" opacity=".85">
+        <circle cx="74" cy="150" r="4.2"/><circle cx="92" cy="155" r="5.2"/><circle cx="110" cy="149" r="3.8"/>
+        <circle cx="128" cy="156" r="5"/><circle cx="146" cy="149" r="4.2"/><circle cx="164" cy="154" r="4.6"/>
+      </g>
+
+      <rect x="86" y="104" width="68" height="36" rx="5" fill="url(#t1)"/>
+      <rect x="86" y="99" width="68" height="11" rx="4" fill="#ffffff"/>
+      <g fill="#ffffff" opacity=".9">
+        <circle cx="96" cy="112" r="3.4"/><circle cx="112" cy="116" r="4.2"/><circle cx="128" cy="111" r="3"/>
+        <circle cx="144" cy="115" r="3.8"/>
+      </g>
+
+      <g class="candle" transform="translate(93 104)">
+        <rect x="0" y="-34" width="4.6" height="34" rx="2.3" fill="#fff8fd"/>
+        <rect x="0" y="-22" width="4.6" height="2.6" fill="#ffb9dd"/>
+        <path class="wisp" d="M2.3 -40 c -4 -7 5 -12 0 -19 c -5 -7 4 -12 0 -18"/>
+        <g class="flame"><ellipse cx="2.3" cy="-41" rx="4.2" ry="7.2" fill="url(#flameO)"/></g>
+      </g>
+      <g class="candle" transform="translate(107 104)">
+        <rect x="0" y="-38" width="4.6" height="38" rx="2.3" fill="#fff8fd"/>
+        <rect x="0" y="-25" width="4.6" height="2.6" fill="#ffb9dd"/>
+        <path class="wisp" d="M2.3 -44 c -4 -7 5 -12 0 -19 c -5 -7 4 -12 0 -18"/>
+        <g class="flame"><ellipse cx="2.3" cy="-45" rx="4.2" ry="7.2" fill="url(#flameO)"/></g>
+      </g>
+      <g class="candle" transform="translate(120 104)">
+        <rect x="0" y="-40" width="4.6" height="40" rx="2.3" fill="#fff8fd"/>
+        <rect x="0" y="-26" width="4.6" height="2.6" fill="#ffb9dd"/>
+        <path class="wisp" d="M2.3 -46 c -4 -7 5 -12 0 -19 c -5 -7 4 -12 0 -18"/>
+        <g class="flame"><ellipse cx="2.3" cy="-47" rx="4.4" ry="7.6" fill="url(#flameO)"/></g>
+      </g>
+      <g class="candle" transform="translate(133 104)">
+        <rect x="0" y="-38" width="4.6" height="38" rx="2.3" fill="#fff8fd"/>
+        <rect x="0" y="-25" width="4.6" height="2.6" fill="#ffb9dd"/>
+        <path class="wisp" d="M2.3 -44 c -4 -7 5 -12 0 -19 c -5 -7 4 -12 0 -18"/>
+        <g class="flame"><ellipse cx="2.3" cy="-45" rx="4.2" ry="7.2" fill="url(#flameO)"/></g>
+      </g>
+      <g class="candle" transform="translate(147 104)">
+        <rect x="0" y="-34" width="4.6" height="34" rx="2.3" fill="#fff8fd"/>
+        <rect x="0" y="-22" width="4.6" height="2.6" fill="#ffb9dd"/>
+        <path class="wisp" d="M2.3 -40 c -4 -7 5 -12 0 -19 c -5 -7 4 -12 0 -18"/>
+        <g class="flame"><ellipse cx="2.3" cy="-41" rx="4.2" ry="7.2" fill="url(#flameO)"/></g>
+      </g>
+    </svg>
+  </div>
+</section>
+
+<!-- ================= 3. the cards ================= -->
+<section class="screen" id="s3">
+  <h1 class="glowText" id="giftTitle"></h1>
+  <div class="carousel" id="car">
+    <button class="polaroid" data-card="0" type="button" aria-expanded="false">
+      <span class="frame">
+        <span class="shot">
+          <span class="heart"><svg viewBox="0 0 32 30"><path d="M16 29S1 19.6 1 10.5A8.5 8.5 0 0 1 16 5a8.5 8.5 0 0 1 15 5.5C31 19.6 16 29 16 29z" fill="#ffffff" opacity=".95"/></svg></span>
+          <!-- ===== PHOTO SLOT: photo.jpg next to the page, or set CONFIG.photo ===== -->
+          <img class="photoImg" alt="" hidden>
+          <span class="empty photoEmpty">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="18" height="14" rx="3"/><circle cx="12" cy="13" r="3.4"/><path d="M8.5 6l1.4-2.2h4.2L15.5 6"/></svg>
+            <span>مكان الصورة</span>
+          </span>
+        </span>
+        <span class="cap"></span>
+      </span>
+    </button>
+
+    <button class="polaroid" data-card="1" type="button" aria-expanded="false">
+      <span class="frame"><span class="shot">
+        <span class="heart"><svg viewBox="0 0 32 30"><path d="M16 29S1 19.6 1 10.5A8.5 8.5 0 0 1 16 5a8.5 8.5 0 0 1 15 5.5C31 19.6 16 29 16 29z" fill="#ffffff" opacity=".95"/></svg></span>
+      </span><span class="cap"></span></span>
+    </button>
+
+    <button class="polaroid" data-card="2" type="button" aria-expanded="false">
+      <span class="frame"><span class="shot">
+        <span class="heart"><svg viewBox="0 0 32 30"><path d="M16 29S1 19.6 1 10.5A8.5 8.5 0 0 1 16 5a8.5 8.5 0 0 1 15 5.5C31 19.6 16 29 16 29z" fill="#ffffff" opacity=".95"/></svg></span>
+      </span><span class="cap"></span></span>
+    </button>
+
+    <button class="polaroid" data-card="3" type="button" aria-expanded="false">
+      <span class="frame"><span class="shot">
+        <span class="heart"><svg viewBox="0 0 32 30"><path d="M16 29S1 19.6 1 10.5A8.5 8.5 0 0 1 16 5a8.5 8.5 0 0 1 15 5.5C31 19.6 16 29 16 29z" fill="#ffffff" opacity=".95"/></svg></span>
+      </span><span class="cap"></span></span>
+    </button>
+  </div>
+  <button class="pill" id="btnNext" type="button"></button>
+</section>
+
+<!-- ================= 4. the closing card ================= -->
+<section class="screen" id="s4">
+  <div class="closingCard">
+    <svg class="bigHeart" viewBox="0 0 32 30" aria-hidden="true"><path d="M16 29S1 19.6 1 10.5A8.5 8.5 0 0 1 16 5a8.5 8.5 0 0 1 15 5.5C31 19.6 16 29 16 29z" fill="#ff86cc"/></svg>
+    <p class="closingText glowText" id="closingText"></p>
+    <p class="closingEn" id="closingEn"></p>
+    <button class="pill small" id="btnAgain" type="button"></button>
+  </div>
+</section>
+
+<audio id="bgm" src="music.m4a" loop playsinline preload="auto" webkit-playsinline></audio>
+
+<script>
+/* =====================================================================
+   عدّل من هنا فقط
+   ===================================================================== */
+const CONFIG = {
+  /* أول شاشة: أربع سطور بتنزل واحدة ورا التانية */
+  lines: [
+    'مش هطول عليكي',
+    'كل سنة وأنتي طيبة',
+    'وأول أمنية النهاردة تكون ليكي',
+    'والباقي ييجي لوحده'
+  ],
+  startButton: 'يلا نشوف',
+
+  /* شاشة الكروت */
+  giftTitle: 'أحلى هدية',
+  caps: ['أول ذكرى', 'ضحكة من قلبي', 'وردة، حب، وذكريات حلوة', 'يوم حلو'],
+  nextButton: 'شوفي هديتك مني',
+
+  /* آخر شاشة */
+  closingText: 'أحلى هدية في السنة دي إلك فيها',
+  closingEn: "THAT'S THE GIFT",
+  againButton: 'يلا نبدأ من جديد',
+
+  /* مكان الصورة: حط صورة اسمها photo.jpg جنب الصفحة، أو اكتب مسارها هنا */
+  photo: 'photo.jpg'
+};
+/* =====================================================================
+   لحد هنا
+   ===================================================================== */
+
+const $ = (id) => document.getElementById(id);
+
+/* ---------- the words ---------- */
+$('olines').innerHTML = CONFIG.lines.map(function (l) { return '<span class="oline">' + esc(l) + '</span>'; }).join('');
+$('btnStart').textContent = CONFIG.startButton;
+$('giftTitle').textContent = CONFIG.giftTitle;
+[].forEach.call(document.querySelectorAll('.polaroid'), function (el) {
+  const c = el.querySelector('.cap');
+  if (c) c.textContent = CONFIG.caps[+el.dataset.card] || '';
+});
+$('btnNext').textContent = CONFIG.nextButton;
+$('closingText').textContent = CONFIG.closingText;
+$('closingEn').textContent = CONFIG.closingEn;
+$('btnAgain').textContent = CONFIG.againButton;
+
+function esc(s) {
+  return String(s).replace(/[&<>"']/g, function (c) {
+    return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+  });
+}
+
+/* ---------- screens ---------- */
+function go(id) {
+  const list = document.querySelectorAll('.screen');
+  for (let i = 0; i < list.length; i++) list[i].classList.toggle('active', list[i].id === id);
+  if (id === 's2') cakeIn(); else if (id === 's1') cakeReset();
+  if (id === 's3') { Confetti.rain(true); startCarousel(); } else Confetti.rain(false);
+  if (id === 's4') floatersOn(true); else floatersOn(false);
+}
+
+/* ---------- the photo slot ---------- */
+(function photo() {
+  const imgs = document.querySelectorAll('.photoImg');
+  const empties = document.querySelectorAll('.photoEmpty');
+  function none() { [].forEach.call(imgs, function (i) { i.hidden = true; }); [].forEach.call(empties, function (e) { e.classList.add('show'); }); }
+  function some() { [].forEach.call(imgs, function (i) { i.hidden = false; }); [].forEach.call(empties, function (e) { e.classList.remove('show'); }); }
+  if (!CONFIG.photo) { none(); return; }
+  [].forEach.call(imgs, function (img) {
+    img.onload = some;
+    img.onerror = none;
+    img.src = CONFIG.photo;
+  });
+})();
+
+/* ---------- music: silent until the first card is opened ---------- */
+const Music = (function () {
+  let el = null, armed = false, lastTry = 0;
+  const VOL = 0.9;
+
+  function ensure() {
+    if (el) return el;
+    el = $('bgm');
+    if (!el) { el = document.createElement('audio'); el.id = 'bgm'; document.body.appendChild(el); }
+    el.loop = true;
+    el.muted = false;
+    el.volume = VOL;
+    el.setAttribute('playsinline', '');
+    el.setAttribute('webkit-playsinline', '');
+    el.preload = 'auto';
+    if (!el.getAttribute('src')) el.src = 'music.m4a';
+    return el;
+  }
+  function playing() { return !!el && !el.paused && !el.ended; }
+
+  /* the only place the song is started: synchronous, nothing awaited or
+     chained in front of play(), so it lands inside the caller's tap */
+  function playNow() {
+    const a = ensure();
+    let p = null;
+    try { p = a.play(); } catch (_) { p = null; }
+    if (p && p.then) p.then(function () {}, function () {});
+    return p;
+  }
+  /* called from the first card's tap, and only from there */
+  function start() {
+    armed = true;
+    if (playing() || Date.now() - lastTry < 500) return;
+    lastTry = Date.now();
+    playNow();
+  }
+  /* the page was hidden, backgrounded or restored from the back/forward
+     cache: the card is already open, so ask for the song again */
+  function resume() {
+    if (!armed) return;
+    const a = ensure();
+    if (playing()) {
+      const from = a.currentTime, at = Date.now();
+      setTimeout(function () {
+        if (armed && !a.paused && a.currentTime <= from + 0.02 && Date.now() - at >= 500) {
+          try { a.pause(); a.currentTime = from; } catch (_) {}
+          playNow();
+        }
+      }, 700);
+      return;
+    }
+    playNow();
+  }
+  /* iOS Safari only accepts the end of a tap (touchend / click) as the moment
+     audio may start: the release that opened the card asks again if the first
+     request was refused */
+  ['pointerup', 'touchend', 'click'].forEach(function (ev) {
+    document.addEventListener(ev, function () { if (armed && !playing()) playNow(); }, { passive: true, capture: true });
+  });
+  addEventListener('pageshow', resume);
+  document.addEventListener('visibilitychange', function () { if (!document.hidden) resume(); });
+  ensure();
+  return { start: start, element: function () { return ensure(); } };
+})();
+
+/* ---------- the stars: the same on every screen ---------- */
+(function stars() {
+  const cv = $('stars'), g = cv.getContext('2d');
+  let W = 0, H = 0, DPR = 1, dots = [], raf = null, last = 0;
+
+  function build() {
+    DPR = Math.min(window.devicePixelRatio || 1, 2);
+    W = cv.clientWidth || innerWidth; H = cv.clientHeight || innerHeight;
+    cv.width = Math.round(W * DPR); cv.height = Math.round(H * DPR);
+    g.setTransform(DPR, 0, 0, DPR, 0, 0);
+    const n = Math.round((W * H) / 9000);
+    dots = [];
+    for (let i = 0; i < n; i++) {
+      dots.push({
+        x: Math.random() * W, y: Math.random() * H,
+        r: .6 + Math.random() * 1.5,
+        a: .25 + Math.random() * .6,
+        ph: Math.random() * 6.28, sp: .6 + Math.random() * 1.4
+      });
+    }
+  }
+  function draw(t) {
+    const dt = last ? Math.min((t - last) / 1000, .05) : .016; last = t;
+    g.clearRect(0, 0, W, H);
+    for (let i = 0; i < dots.length; i++) {
+      const d = dots[i];
+      d.ph += dt * d.sp;
+      g.globalAlpha = d.a * (.65 + .35 * Math.sin(d.ph));
+      g.beginPath(); g.arc(d.x, d.y, d.r, 0, 6.2832);
+      g.fillStyle = '#ffffff'; g.fill();
+    }
+    g.globalAlpha = 1;
+    raf = requestAnimationFrame(draw);
+  }
+  build();
+  addEventListener('resize', build);
+  raf = requestAnimationFrame(draw);
+})();
+
+/* ---------- confetti: a burst on the cake, a heavy fall on the cards ---------- */
+const Confetti = (function () {
+  const cv = $('confetti'), g = cv.getContext('2d');
+  const COLORS = ['#ff7ec7', '#ffd166', '#a678ff', '#ffffff', '#6be3c9', '#ff5f9e', '#ffe27a'];
+  let W = 0, H = 0, DPR = 1, parts = [], raf = null, last = 0, raining = false;
+
+  function resize() {
+    DPR = Math.min(window.devicePixelRatio || 1, 2);
+    W = cv.clientWidth || innerWidth; H = cv.clientHeight || innerHeight;
+    cv.width = Math.round(W * DPR); cv.height = Math.round(H * DPR);
+    g.setTransform(DPR, 0, 0, DPR, 0, 0);
+  }
+  addEventListener('resize', resize); resize();
+
+  function piece(x, y, o) {
+    return {
+      x: x, y: y,
+      vx: o.vx, vy: o.vy,
+      w: 2.6 + Math.random() * 3.6, h: 3.2 + Math.random() * 4.4,
+      rot: Math.random() * 6.28, vr: (Math.random() - .5) * 9,
+      col: COLORS[(Math.random() * COLORS.length) | 0],
+      life: o.life || 1, sway: Math.random() * 6.28, rain: !!o.rain
+    };
+  }
+  function burst(cx, cy, n) {
+    for (let i = 0; i < n; i++) {
+      const a = -Math.PI / 2 + (Math.random() - .5) * 2.4;
+      const sp = 170 + Math.random() * 330;
+      parts.push(piece(cx, cy, { vx: Math.cos(a) * sp, vy: Math.sin(a) * sp }));
+    }
+    start();
+  }
+  function rain(on) {
+    raining = on;
+    if (!on) { parts = parts.filter(function (p) { return !p.rain; }); }
+    if (on) {
+      /* the whole width, falling in from the top edge */
+      for (let i = 0; i < 90; i++) {
+        const p = piece(Math.random() * W, -Math.random() * H * .9, { vx: 0, vy: 70 + Math.random() * 80, rain: true });
+        p.age = Math.random();
+        parts.push(p);
+      }
+      start();
+    }
+  }
+  function start() { if (!raf) { last = 0; raf = requestAnimationFrame(loop); } }
+  function loop(t) {
+    if (!last) last = t;
+    const dt = Math.min((t - last) / 1000, .05); last = t;
+
+    if (raining) {
+      const want = 150;
+      let live = 0;
+      for (let i = 0; i < parts.length; i++) if (parts[i].rain) live++;
+      for (let i = live; i < want; i++) {
+        const p = piece(Math.random() * W, -20 - Math.random() * 60, { vx: 0, vy: 70 + Math.random() * 80, rain: true });
+        parts.push(p);
+      }
+    }
+
+    g.clearRect(0, 0, W, H);
+    for (let i = parts.length - 1; i >= 0; i--) {
+      const p = parts[i];
+      if (p.rain) {
+        p.sway += dt * 2.2;
+        p.age = (p.age || 0) + dt;
+        p.vy += 26 * dt;
+        if (p.vy > 210) p.vy = 210;
+        p.x += Math.sin(p.sway) * 26 * dt + p.vx * dt;
+        p.y += p.vy * dt;
+        p.life = Math.min(1, p.age * 4) * Math.min(1, (H + 70 - p.y) / 90);
+      } else {
+        p.vy += 640 * dt;
+        p.vx *= Math.exp(-1.2 * dt);
+        p.x += p.vx * dt; p.y += p.vy * dt;
+        p.life -= dt * .38;
+      }
+      p.rot += p.vr * dt;
+      if (p.life <= 0 || p.y > H + 60) { parts.splice(i, 1); continue; }
+      g.save();
+      g.globalAlpha = Math.max(0, Math.min(1, p.life));
+      g.translate(p.x, p.y); g.rotate(p.rot);
+      g.fillStyle = p.col;
+      g.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+      g.restore();
+    }
+    if (parts.length || raining) raf = requestAnimationFrame(loop);
+    else { raf = null; last = 0; g.clearRect(0, 0, W, H); }
+  }
+  function topBurst() {
+    for (let i = 0; i < 95; i++) {
+      parts.push(piece(Math.random() * W, -20 - Math.random() * 50,
+        { vx: (Math.random() - .5) * 40, vy: 60 + Math.random() * 90, rain: true }));
+    }
+    raining = true;
+    start();
+  }
+  return { burst: burst, rain: rain, topBurst: topBurst };
+})();
+
+/* ---------- little hearts drifting around the closing card ---------- */
+function floatersOn(on) {
+  const box = $('floaters');
+  if (!on) { box.innerHTML = ''; return; }
+  if (box.childElementCount) return;
+  for (let i = 0; i < 9; i++) {
+    const s = document.createElement('span');
+    s.textContent = '♥';
+    s.style.left = (6 + Math.random() * 88) + '%';
+    s.style.bottom = '-6vh';
+    s.style.fontSize = (9 + Math.random() * 10).toFixed(1) + 'px';
+    s.style.animationDuration = (11 + Math.random() * 9).toFixed(1) + 's';
+    s.style.animationDelay = (-Math.random() * 14).toFixed(1) + 's';
+    box.appendChild(s);
+  }
+}
+
+/* ---------- the flow ---------- */
+$('btnStart').addEventListener('click', function () { go('s2'); });
+
+/* ---------- the cake: rises in, lights up, then one flame at a time ---------- */
+const s2 = $('s2'), cake = $('cake'), note = $('note'), countEl = $('count');
+const candles = [].slice.call(document.querySelectorAll('#cake .candle'));
+const AR = ['٠', '١', '٢', '٣', '٤', '٥'];
+let blowing = false, litTimers = [];
+
+function cakeIn() {
+  litTimers.forEach(clearTimeout); litTimers = [];
+  s2.classList.remove('rise', 'leaving');
+  candles.forEach(function (c) { c.classList.remove('lit', 'gone'); });
+  countEl.textContent = '٥';
+  note.classList.remove('show');
+  blowing = false;
+  requestAnimationFrame(function () {
+    s2.classList.add('rise');
+    candles.forEach(function (c, i) {
+      litTimers.push(setTimeout(function () { c.classList.add('lit'); }, 520 + i * 240));
+    });
+    litTimers.push(setTimeout(function () { note.classList.add('show'); }, 520 + candles.length * 240 + 300));
+  });
+}
+function cakeReset() {
+  litTimers.forEach(clearTimeout); litTimers = [];
+  s2.classList.remove('rise', 'leaving');
+  candles.forEach(function (c) { c.classList.remove('lit', 'gone'); });
+  note.classList.remove('show');
+  countEl.textContent = '٥';
+  blowing = false;
+}
+function finishCake() {
+  note.classList.remove('show');
+  Confetti.topBurst();
+  s2.classList.add('leaving');
+  setTimeout(function () { go('s3'); }, 1150);
+}
+/* one flame every half second, left to right, with the count ticking down */
+function blow() {
+  if (blowing) return;
+  blowing = true;
+  let left = candles.length;
+  candles.forEach(function (c, i) {
+    setTimeout(function () {
+      c.classList.remove('lit');
+      c.classList.add('gone');
+      left--;
+      countEl.textContent = AR[left] || '٠';
+      if (i === candles.length - 1) setTimeout(finishCake, 560);
+    }, 360 + i * 520);
+  });
+}
+cake.addEventListener('click', blow);
+cake.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); blow(); } });
+
+/* ---------- the cards: a slow carousel that keeps scrolling ---------- */
+const car = $('car');
+let cards = [], setW = 0, autoOn = false, dragging = false, carRaf = 0, lastT = 0, pos = 0;
+const opened = [false, false, false, false];
+let songStarted = false;
+
+function buildCarousel() {
+  if (car.dataset.built) return;
+  car.dataset.built = '1';
+  [].slice.call(car.children).forEach(function (n) {
+    const c = n.cloneNode(true);
+    c.setAttribute('aria-hidden', 'true');
+    c.classList.add('ghost');
+    car.appendChild(c);
+  });
+  cards = [].slice.call(car.children);
+}
+function measure() {
+  if (cards.length < 5) return;
+  setW = cards[4].offsetLeft - cards[0].offsetLeft;
+}
+function nearestIdx() {
+  const mid = car.scrollLeft + car.clientWidth / 2;
+  let best = 0, dist = 1e9;
+  for (let i = 0; i < cards.length; i++) {
+    const d = Math.abs(cards[i].offsetLeft + cards[i].offsetWidth / 2 - mid);
+    if (d < dist) { dist = d; best = i; }
+  }
+  return best;
+}
+function focusNearest() {
+  const best = nearestIdx();
+  for (let i = 0; i < cards.length; i++) cards[i].classList.toggle('focus', i === best);
+}
+function tick(t) {
+  if (!autoOn) { carRaf = 0; return; }
+  if (!lastT) lastT = t;
+  const dt = Math.min((t - lastT) / 1000, .05); lastT = t;
+  if (!dragging && setW) {
+    pos -= 26 * dt;                       /* a float, so slow motion adds up */
+    if (pos < 4) pos += setW;
+    if (pos > setW * 1.9) pos -= setW;
+    car.scrollLeft = pos;
+  }
+  focusNearest();
+  carRaf = requestAnimationFrame(tick);
+}
+function startCarousel() {
+  buildCarousel();
+  measure();
+  if (!car.dataset.seeded) { car.dataset.seeded = '1'; pos = setW; car.scrollLeft = pos; }
+  autoOn = true; lastT = 0;
+  if (!carRaf) carRaf = requestAnimationFrame(tick);
+}
+car.addEventListener('pointerdown', function () { dragging = true; }, { passive: true });
+car.addEventListener('touchstart', function () { dragging = true; }, { passive: true });
+['pointerup', 'touchend', 'touchcancel', 'pointercancel'].forEach(function (ev) {
+  car.addEventListener(ev, function () {
+    setTimeout(function () { dragging = false; pos = car.scrollLeft; lastT = 0; }, 1200);
+  }, { passive: true });
+});
+
+function openCard(i) {
+  if (opened[i]) return;
+  opened[i] = true;
+  if (!songStarted) { songStarted = true; Music.start(); }   /* inside the same tap */
+  [].forEach.call(document.querySelectorAll('[data-card="' + i + '"]'), function (el) {
+    el.classList.add('opened');
+    el.setAttribute('aria-expanded', 'true');
+  });
+}
+car.addEventListener('click', function (e) {
+  const el = e.target && e.target.closest ? e.target.closest('.polaroid') : null;
+  if (!el) return;
+  openCard(+el.dataset.card);
+});
+
+/* the pill opens the card in the middle, and never starts the song except by
+   opening that card */
+$('btnNext').addEventListener('click', function () {
+  const start = nearestIdx() % 4;
+  for (let k = 0; k < 4; k++) {
+    const i = (start + k) % 4;
+    if (!opened[i]) { openCard(i); return; }
+  }
+  go('s4');
+});
+
+$('btnAgain').addEventListener('click', function () {
+  for (let i = 0; i < 4; i++) opened[i] = false;
+  [].forEach.call(document.querySelectorAll('.polaroid'), function (el) {
+    el.classList.remove('opened');
+    el.setAttribute('aria-expanded', 'false');
+  });
+  go('s1');
+});
+</script>
+</body>
+</html>
